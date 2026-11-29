@@ -1,0 +1,52 @@
+import SwiftUI
+import ServiceManagement
+
+/// General settings: launch at login, language, and the Accessibility
+/// permission WiBar runs on.
+struct GeneralPane: View {
+    let accessibilityGranted: Bool
+
+    @AppStorage(AppLanguage.storageKey) private var languageRaw = AppLanguage.system.rawValue
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+
+    @CurrentLanguage private var lang
+
+    var body: some View {
+        PaneScaffold(title: lang[.general]) {
+            Section {
+                Toggle(lang[.launchAtLogin], isOn: $launchAtLogin)
+                    .onChange(of: launchAtLogin) { _, enable in
+                        do {
+                            if enable {
+                                try SMAppService.mainApp.register()
+                            } else {
+                                try SMAppService.mainApp.unregister()
+                            }
+                        } catch {
+                            launchAtLogin = SMAppService.mainApp.status == .enabled
+                        }
+                    }
+                Picker(lang[.language], selection: $languageRaw) {
+                    Text(lang[.languageSystem]).tag(AppLanguage.system.rawValue)
+                    // Each language is named in itself so it stays findable
+                    // when the UI is in the other one.
+                    Text("English").tag(AppLanguage.english.rawValue)
+                    Text("日本語").tag(AppLanguage.japanese.rawValue)
+                }
+            }
+            PermissionsSection(accessibilityGranted: accessibilityGranted)
+        }
+    }
+}
+
+#if DEBUG
+#Preview("Granted") {
+    GeneralPane(accessibilityGranted: true)
+        .frame(width: 488, height: 520)
+}
+
+#Preview("Not granted") {
+    GeneralPane(accessibilityGranted: false)
+        .frame(width: 488, height: 520)
+}
+#endif

@@ -1,0 +1,10 @@
+// Project-wide signing settings (base configuration for Debug and Release).
+//
+// DEVELOPMENT_TEAM is intentionally empty so the repo carries no Apple Team ID.
+// To sign with your own team, create Config/Local.xcconfig (git-ignored) with:
+//
+//     DEVELOPMENT_TEAM = YOUR_TEAM_ID
+//
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

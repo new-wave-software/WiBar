@@ -1,0 +1,55 @@
+# macOS
+.DS_Store
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Xcode build artifacts
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcarchive
+dist
+
+# Distribution output (built app, DMG, zip) — produced by scripts/make-dmg.sh
+dist/
+*.dmg
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Editors / tools
+.idea/
+.vscode/
+.claude/
+
+# Signing material and local secrets
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+
+# Obsolete local Info.plist (the app's Info.plist is now generated); kept ignored
+# so old copies on developer machines never get committed
+/WiBar/Config/WiBar-Info.plist
+
+# Private working notes (AI-generated specs and plans)
+/WiBar/docs/
+
+# Local signing overrides (Apple Development Team ID) — see Config/Signing.xcconfig
+/WiBar/Config/Local.xcconfig
+/WiBar/Config/Local.env
+
+# Personal Claude Code instructions
+CLAUDE.local.md
+
+# AI brainstorming session notes
+.superpowers/
+

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WiBar — a taskbar for macOS</title>
+  <meta name="description" content="WiBar puts a taskbar on every display that lists that display's windows, not apps. A guide to the bar, the Start menu, the window switcher and tiling. Free and open source.">
+  <meta property="og:title" content="WiBar — a taskbar for macOS">
+  <meta property="og:description" content="One button per window, a bar on every display, a Start menu. Free and open source.">
+  <meta property="og:image" content="assets/screens/hero.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="en" href="https://new-wave-software.github.io/WiBar/">
+  <link rel="alternate" hreflang="ja" href="https://new-wave-software.github.io/WiBar/ja/">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mockups.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/icon-512.png" alt="" width="30" height="30">WiBar <span>Guide</span></a>
+    <nav>
+      <a href="https://github.com/new-wave-software/WiBar">GitHub</a>
+      <a href="https://github.com/new-wave-software/WiBar/blob/main/CHANGELOG.md">Changelog</a>
+      <a class="lang" href="ja/" lang="ja" hreflang="ja">日本語</a>
+      <a class="button" href="https://github.com/new-wave-software/WiBar/releases/latest">Download for Mac</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <nav class="chapters" aria-label="Guide chapters">
+      <span class="label">Guide</span>
+      <a href="#taskbar">Taskbar</a>
+      <a href="#displays">Displays</a>
+      <a href="#start">Start menu</a>
+      <a href="#switcher">Window switcher</a>
+      <a href="#tiling">Tiling</a>
+      <a href="#look">Look and settings</a>
+      <span class="label">Setup</span>
+      <a href="#install">Install</a>
+      <a href="#privacy">Privacy and permissions</a>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <h1>Every window gets <span class="nowrap">its own button.</span></h1>
+        <p class="lede">WiBar is a taskbar for macOS. This guide walks through what it does, one
+          feature at a time: the bar, the Start menu, the window switcher and tiling.</p>
+        <figure class="demo">
+          <div class="stage" data-demo role="img"
+               aria-label="Animated mockup: a desktop with a taskbar along the bottom. Clicking a window's button brings that window to the front, clicking it again minimizes it into the button, and the Start menu opens from the left end of the bar."></div>
+          <figcaption>
+            <span>Click a button to focus its window. Click it again to minimize.</span>
+            <button type="button" class="ghost" data-demo-toggle>Pause</button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="taskbar" class="chapter">
+        <h2>Taskbar</h2>
+        <div class="pair">
+          <div class="copy">
+            <p>The Dock shows one icon per app. WiBar shows one button per window, with its title,
+              so two Safari windows are two buttons. Minimized windows stay on the bar with dimmed titles.</p>
+            <dl class="rows">
+              <dt>Click</dt><dd>Focus the window. Click again to minimize it.</dd>
+              <dt>Right-click</dt><dd>Bring to Front, Minimize or Restore, Close Window, Quit, Tile,
+                Move to another display, Pin to Taskbar.</dd>
+              <dt>Drag</dt><dd>Reorder buttons, or keep them ordered by app.</dd>
+              <dt>Hover</dt><dd>Optional tooltip with the full window title.</dd>
+            </dl>
+          </div>
+          <div class="stage" data-scene="context" role="img"
+               aria-label="Mockup: right-click menu above a window button, with Bring to Front, Minimize, Close Window, Move to, Pin to Taskbar and Quit."></div>
+        </div>
+        <ul class="notes">
+          <li><strong>Pinned apps.</strong> Keep favorite apps on the bar and open them with one click.</li>
+          <li><strong>Badges.</strong> Unread counts from the Dock appear on each window's button.</li>
+          <li><strong>Overflow.</strong> When there are more windows than fit, the rest go into a menu at the end of the bar.</li>
+        </ul>
+      </section>
+
+      <section id="displays" class="chapter">
+        <h2>Displays</h2>
+        <div class="pair flip">
+          <div class="copy">
+            <p>Each display gets its own bar, and each bar lists only the windows on that display.
+              Drag a window to the other screen and its button follows.</p>
+            <p class="muted">Secondary displays can use a compact bar, or hide theirs until you point at
+              the bottom edge. The bar steps aside while a display shows a fullscreen window, and
+              maximized windows stop above the bar instead of sliding under it.</p>
+            <p class="muted">Where the Dock shows at the bottom of a screen, the bar can cover it, sit
+              behind it, sit above it, or wrap around it. Around the Dock, the bar takes the Dock's
+              height and stacks up to three rows of buttons.</p>
+          </div>
+          <div class="stage" data-scene="displays" role="img"
+               aria-label="Mockup: two displays side by side, each with its own taskbar listing only its own windows."></div>
+        </div>
+      </section>
+
+      <section id="start" class="chapter">
+        <h2>Start menu</h2>
+        <div class="pair">
+          <div class="copy">
+            <p>Your pinned apps, Finder places including Recents, every open app, and the apps that are
+              running without a window, which you can close all at once.</p>
+            <p class="muted">The Start button goes at either end of the bar, or in the menu bar if you'd
+              rather keep the bar for windows. You can also turn it off.</p>
+          </div>
+          <div class="stage" data-scene="start" role="img"
+               aria-label="Mockup: the Start menu open above the bar, with columns for pinned apps and WiBar actions, System and Finder places, open apps, and apps without windows."></div>
+        </div>
+      </section>
+
+      <section id="switcher" class="chapter">
+        <h2>Window switcher</h2>
+        <p>A keyboard switcher that cycles windows rather than apps, most recently used first,
+          minimized windows included.</p>
+        <dl class="rows">
+          <dt><kbd>⌘</kbd> <kbd>Tab</kbd></dt><dd>Next window. Replaces the system app switcher while enabled.
+            You can use ⌥Tab, ⌃Tab or a shortcut you record instead, or set the shortcut to Off.</dd>
+          <dt><kbd>⇧</kbd> held</dt><dd>Go back through the list.</dd>
+          <dt>Scope</dt><dd>Windows from all displays, the current display, or the active app only.</dd>
+        </dl>
+      </section>
+
+      <section id="tiling" class="chapter">
+        <h2>Tiling</h2>
+        <p>Snap a window to a half or quarter of its display from the right-click Tile menu,
+          or let Fill Empty Space pick the free slot. Thirds and a gap between tiles are optional. Tiled windows
+          on a display share one group on its bar: click the group to bring them all forward. Moving or
+          resizing a window by hand takes it out of the group.</p>
+        <dl class="rows">
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>←</kbd> / <kbd>→</kbd></dt><dd>Snap to the left or right half</dd>
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>↑</kbd></dt><dd>Maximize or move up</dd>
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>↓</kbd></dt><dd>Restore or move down</dd>
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>Z</kbd></dt><dd>Show tile layouts</dd>
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>←</kbd> / <kbd>→</kbd></dt><dd>Move to the display on the left or right</dd>
+        </dl>
+        <p class="fine">All shortcuts can be rebound. The Tile menu and the shortcuts are both on by
+          default; turn either off in Settings → Tiling.</p>
+      </section>
+
+      <section id="look" class="chapter">
+        <h2>Look and settings</h2>
+        <div class="pair flip">
+          <ul class="rows copy">
+            <li><strong>Style.</strong> Liquid Glass or Classic, with a bar tint.</li>
+            <li><strong>Size.</strong> Normal, Compact or Match Dock.</li>
+            <li><strong>Titles.</strong> Choose how window titles are shortened.</li>
+            <li><strong>Auto-hide.</strong> On secondary displays or on all of them.</li>
+            <li><strong>With the Dock.</strong> Cover it, or sit behind, above or around it.</li>
+            <li><strong>Dock settings.</strong> The minimize effect (Genie, Scale or Suck), whether the
+              Dock hides automatically, and how long a hidden Dock waits before it appears.</li>
+            <li><strong>Search.</strong> Find a pane by the settings inside it.</li>
+            <li><strong>Also.</strong> English and Japanese, light and dark, launch at login.</li>
+          </ul>
+          <div class="stage" data-scene="settings" role="img"
+               aria-label="Mockup: WiBar's Settings window on the Bar pane, above a floating Liquid Glass taskbar."></div>
+        </div>
+      </section>
+
+      <section id="install" class="chapter">
+        <h2>Install</h2>
+        <ol class="steps">
+          <li>Download the latest <code>WiBar-&lt;version&gt;.dmg</code> from
+            <a href="https://github.com/new-wave-software/WiBar/releases/latest">Releases</a>, open it
+            and drag WiBar to Applications.</li>
+          <li>Open it. If macOS blocks the first launch, open System Settings → Privacy &amp; Security,
+            scroll down and click Open Anyway next to the WiBar message.</li>
+          <li>Turn WiBar on in System Settings → Privacy &amp; Security → Accessibility.
+            WiBar starts as soon as access is granted.</li>
+        </ol>
+        <p class="fine">Needs macOS 26.2 or later. Instead of Open Anyway you can run:</p>
+        <pre><code>xattr -dr com.apple.quarantine /Applications/WiBar.app</code></pre>
+      </section>
+
+      <section id="privacy" class="chapter">
+        <h2>Privacy and permissions</h2>
+        <div class="cols">
+          <p>WiBar makes no network connections: no analytics, crash reporting or accounts.
+            Feedback goes by email through your own mail app, and WiBar shows you exactly what system
+            information is included before you send anything.</p>
+          <p>It asks for one permission, Accessibility, to read window titles, to focus, minimize,
+            move and resize windows, and to listen for its keyboard shortcuts. It doesn't need
+            Screen Recording or Input Monitoring.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p>WiBar is free software under the GPL-3.0 license.
+          <a href="https://github.com/new-wave-software/WiBar">Source code</a> and
+          <a href="https://github.com/new-wave-software/WiBar/issues">issues</a> are on GitHub.
+          The screens on this page are drawn mockups with made-up apps and windows.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="mockups.js"></script>
+  <script src="guide.js"></script>
+</body>
+</html>

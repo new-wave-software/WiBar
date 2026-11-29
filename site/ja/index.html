@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WiBar — macOS 用のタスクバー</title>
+  <meta name="description" content="WiBar は、各ディスプレイにそのディスプレイのウインドウを一覧表示するタスクバーを置きます。アプリ単位ではなくウインドウ単位です。バー、スタートメニュー、ウインドウスイッチャー、タイル表示のガイド。無料でオープンソース。">
+  <meta property="og:title" content="WiBar — macOS 用のタスクバー">
+  <meta property="og:description" content="ウインドウごとに 1 つのボタン、ディスプレイごとに 1 本のバー、そしてスタートメニュー。無料でオープンソース。">
+  <meta property="og:image" content="../assets/screens/hero.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="en" href="https://new-wave-software.github.io/WiBar/">
+  <link rel="alternate" hreflang="ja" href="https://new-wave-software.github.io/WiBar/ja/">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../mockups.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="../assets/icon-512.png" alt="" width="30" height="30">WiBar <span>ガイド</span></a>
+    <nav>
+      <a href="https://github.com/new-wave-software/WiBar">GitHub</a>
+      <a href="https://github.com/new-wave-software/WiBar/blob/main/CHANGELOG.md">変更履歴</a>
+      <a class="lang" href="../" lang="en" hreflang="en">English</a>
+      <a class="button" href="https://github.com/new-wave-software/WiBar/releases/latest">Mac 用をダウンロード</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <nav class="chapters" aria-label="ガイドの章">
+      <span class="label">ガイド</span>
+      <a href="#taskbar">タスクバー</a>
+      <a href="#displays">ディスプレイ</a>
+      <a href="#start">スタートメニュー</a>
+      <a href="#switcher">ウインドウスイッチャー</a>
+      <a href="#tiling">タイル表示</a>
+      <a href="#look">外観と設定</a>
+      <span class="label">セットアップ</span>
+      <a href="#install">インストール</a>
+      <a href="#privacy">プライバシーと権限</a>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <h1>すべてのウインドウに、<span class="nowrap">それぞれのボタンを。</span></h1>
+        <p class="lede">WiBar は macOS 用のタスクバーです。このガイドでは、バー、スタートメニュー、ウインドウスイッチャー、タイル表示の順に、できることを機能ごとに紹介します。</p>
+        <figure class="demo">
+          <div class="stage" data-demo role="img"
+               aria-label="アニメーションのモックアップ：画面下部にタスクバーがあるデスクトップ。ウインドウのボタンをクリックするとそのウインドウが手前に表示され、もう一度クリックするとボタンへ最小化され、バーの左端からスタートメニューが開きます。"></div>
+          <figcaption>
+            <span>ボタンをクリックするとウインドウが手前に表示されます。もう一度クリックすると最小化します。</span>
+            <button type="button" class="ghost" data-demo-toggle>一時停止</button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="taskbar" class="chapter">
+        <h2>タスクバー</h2>
+        <div class="pair">
+          <div class="copy">
+            <p>Dock はアプリごとにアイコンを 1 つ表示します。WiBar はウインドウごとにタイトル付きのボタンを
+              1 つ表示するので、Safari のウインドウが 2 つあればボタンも 2 つです。最小化したウインドウは、タイトルが薄く表示された状態でバーに残ります。</p>
+            <dl class="rows">
+              <dt>クリック</dt><dd>ウインドウを手前に表示します。もう一度クリックすると最小化します。</dd>
+              <dt>右クリック</dt><dd>手前に表示、最小化／元に戻す、ウインドウを閉じる、終了、タイル表示、別のディスプレイへ移動、タスクバーにピン留め。</dd>
+              <dt>ドラッグ</dt><dd>ボタンを並べ替えます。常にアプリごとに並べることもできます。</dd>
+              <dt>ホバー</dt><dd>ウインドウのタイトル全体をツールチップで表示します（オプション）。</dd>
+            </dl>
+          </div>
+          <div class="stage" data-scene="context" role="img"
+               aria-label="モックアップ：ウインドウボタンの上に開いた右クリックメニュー。手前に表示、最小化、ウインドウを閉じる、移動先、タスクバーにピン留め、終了が並んでいます。"></div>
+        </div>
+        <ul class="notes">
+          <li><strong>ピン留めしたアプリ。</strong>よく使うアプリをバーに置いて、ワンクリックで開けます。</li>
+          <li><strong>バッジ。</strong>Dock の未読件数が、各ウインドウのボタンに表示されます。</li>
+          <li><strong>オーバーフロー。</strong>ウインドウが入りきらないときは、残りがバーの端のメニューにまとまります。</li>
+        </ul>
+      </section>
+
+      <section id="displays" class="chapter">
+        <h2>ディスプレイ</h2>
+        <div class="pair flip">
+          <div class="copy">
+            <p>ディスプレイごとに専用のバーがあり、それぞれのバーにはそのディスプレイにあるウインドウだけが並びます。ウインドウを別の画面へドラッグすると、ボタンも一緒に移動します。</p>
+            <p class="muted">セカンダリディスプレイではバーをコンパクトにしたり、画面の下端にポインタを合わせるまで隠したりできます。フルスクリーンのウインドウを表示している間はバーが退き、最大化したウインドウはバーの下に潜り込まず、バーの上で止まります。</p>
+            <p class="muted">Dock が画面下に表示されているときは、バーで Dock を覆う、Dock の後ろ、Dock の上、Dock の左右のいずれかを選べます。「Dock の左右」ではバーが Dock の高さに揃い、ボタンを最大 3 段に並べます。</p>
+          </div>
+          <div class="stage" data-scene="displays" role="img"
+               aria-label="モックアップ：横に並んだ 2 台のディスプレイ。それぞれのタスクバーには、そのディスプレイのウインドウだけが並んでいます。"></div>
+        </div>
+      </section>
+
+      <section id="start" class="chapter">
+        <h2>スタートメニュー</h2>
+        <div class="pair">
+          <div class="copy">
+            <p>ピン留めしたアプリ、「最近の項目」を含む Finder の場所、起動中のすべてのアプリ、そしてウインドウのないまま動いているアプリが並びます。ウインドウのないアプリはまとめて終了できます。</p>
+            <p class="muted">スタートボタンはバーの左右どちらの端にも置けます。バーをウインドウ専用にしたい場合は、メニューバーに置くこともできます。オフにすることもできます。</p>
+          </div>
+          <div class="stage" data-scene="start" role="img"
+               aria-label="モックアップ：バーの上に開いたスタートメニュー。ピン留め済みのアプリと WiBar の操作、システムと Finder の場所、起動中のアプリ、ウインドウのないアプリの列があります。"></div>
+        </div>
+      </section>
+
+      <section id="switcher" class="chapter">
+        <h2>ウインドウスイッチャー</h2>
+        <p>アプリではなくウインドウを切り替えるキーボードスイッチャーです。最近使った順に並び、最小化したウインドウも含まれます。</p>
+        <dl class="rows">
+          <dt><kbd>⌘</kbd> <kbd>Tab</kbd></dt><dd>次のウインドウへ。有効にすると、システムのアプリスイッチャーを置き換えます。⌥Tab や ⌃Tab、自分で記録したショートカットも使えます。ショートカットを「オフ」にすることもできます。</dd>
+          <dt><kbd>⇧</kbd> を押したまま</dt><dd>逆方向に移動します。</dd>
+          <dt>表示するウインドウ</dt><dd>すべてのディスプレイ、現在のディスプレイ、アクティブなアプリのみ。</dd>
+        </dl>
+      </section>
+
+      <section id="tiling" class="chapter">
+        <h2>タイル表示</h2>
+        <p>右クリックの「タイル表示」メニューから、ウインドウをディスプレイの 1/2 または 1/4 に配置できます。「空いている場所に配置」を選べば、空いている場所に自動で収まります。1/3 への配置とタイルの間隔はオプションです。同じディスプレイでタイル表示したウインドウは、バー上で 1 つのグループにまとまり、グループをクリックするとすべてが手前に表示されます。ウインドウを手動で移動またはサイズ変更すると、グループから外れます。</p>
+        <dl class="rows">
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>←</kbd> / <kbd>→</kbd></dt><dd>左半分または右半分に配置</dd>
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>↑</kbd></dt><dd>最大化 / 上へ移動</dd>
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>↓</kbd></dt><dd>元に戻す / 下へ移動</dd>
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>Z</kbd></dt><dd>タイルレイアウトを表示</dd>
+          <dt><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>←</kbd> / <kbd>→</kbd></dt><dd>左または右のディスプレイへ移動</dd>
+        </dl>
+        <p class="fine">ショートカットはすべて変更できます。「タイル表示」メニューとショートカットは、どちらも初期状態でオンです。設定 → タイル表示でそれぞれオフにできます。</p>
+      </section>
+
+      <section id="look" class="chapter">
+        <h2>外観と設定</h2>
+        <div class="pair flip">
+          <ul class="rows copy">
+            <li><strong>スタイル。</strong>リキッドグラスまたはクラシック。バーのティントも調整できます。</li>
+            <li><strong>サイズ。</strong>標準、コンパクト、Dock に合わせる。</li>
+            <li><strong>タイトル。</strong>ウインドウタイトルの表示形式と省略方法を選べます。</li>
+            <li><strong>バーを隠す。</strong>セカンダリディスプレイのみ、またはすべてのディスプレイ。</li>
+            <li><strong>Dock との配置。</strong>Dock を覆う、Dock の後ろ、Dock の上、Dock の左右から選べます。</li>
+            <li><strong>Dock の設定。</strong>最小化のエフェクト（ジニー、スケール、吸い込み）、Dock を自動的に隠すかどうか、隠れた Dock が現れるまでの時間。</li>
+            <li><strong>検索。</strong>設定項目の名前からパネルを探せます。</li>
+            <li><strong>そのほか。</strong>英語と日本語、ライトとダーク、ログイン時に起動。</li>
+          </ul>
+          <div class="stage" data-scene="settings" role="img"
+               aria-label="モックアップ：WiBar の設定ウインドウの「バー」パネル。その下にリキッドグラスのタスクバーが浮かんでいます。"></div>
+        </div>
+      </section>
+
+      <section id="install" class="chapter">
+        <h2>インストール</h2>
+        <ol class="steps">
+          <li><a href="https://github.com/new-wave-software/WiBar/releases/latest">Releases</a> から最新の<code>WiBar-&lt;version&gt;.dmg</code> をダウンロードして開き、WiBar を「アプリケーション」にドラッグします。</li>
+          <li>WiBar を開きます。初回の起動が macOS にブロックされた場合は、システム設定 →
+            プライバシーとセキュリティを開き、下にスクロールして、WiBar のメッセージの横にある「このまま開く」をクリックします。</li>
+          <li>システム設定 → プライバシーとセキュリティ → アクセシビリティで WiBar をオンにします。アクセスが許可されると、WiBar はすぐに起動します。</li>
+        </ol>
+        <p class="fine">macOS 26.2 以降が必要です。「このまま開く」の代わりに、次のコマンドも使えます：</p>
+        <pre><code>xattr -dr com.apple.quarantine /Applications/WiBar.app</code></pre>
+      </section>
+
+      <section id="privacy" class="chapter">
+        <h2>プライバシーと権限</h2>
+        <div class="cols">
+          <p>WiBar はネットワークに一切接続しません。アナリティクスも、クラッシュレポートも、アカウントもありません。フィードバックはお使いのメールアプリからメールで送られ、送信前に、含まれるシステム情報をそのまま確認できます。</p>
+          <p>必要な権限はアクセシビリティの 1 つだけです。ウインドウタイトルの読み取り、ウインドウを手前に表示・最小化・移動・サイズ変更する操作、そしてキーボードショートカットの検知に使います。画面収録や入力監視の権限は必要ありません。</p>
+        </div>
+      </section>
+
+      <footer>
+        <p>WiBar は GPL-3.0 ライセンスのフリーソフトウェアです。<a href="https://github.com/new-wave-software/WiBar">ソースコード</a>と<a href="https://github.com/new-wave-software/WiBar/issues">Issues</a> は GitHub にあります。このページの画面は、架空のアプリとウインドウを描いたモックアップです。</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../mockups.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>
