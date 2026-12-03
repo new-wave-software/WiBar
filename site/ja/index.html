@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WiBar — macOS 用のタスクバー</title>
-  <meta name="description" content="WiBar は、各ディスプレイにそのディスプレイのウインドウを一覧表示するタスクバーを置きます。アプリ単位ではなくウインドウ単位です。バー、スタートメニュー、ウインドウスイッチャー、タイル表示のガイド。無料でオープンソース。">
+  <meta name="description" content="macOS のウインドウ管理から、ストレスをなくす。タスクバー、ウインドウスイッチャー、タイル表示。無料でオープンソース。">
   <meta property="og:title" content="WiBar — macOS 用のタスクバー">
-  <meta property="og:description" content="ウインドウごとに 1 つのボタン、ディスプレイごとに 1 本のバー、そしてスタートメニュー。無料でオープンソース。">
+  <meta property="og:description" content="macOS のウインドウ管理から、ストレスをなくす。タスクバー、ウインドウスイッチャー、タイル表示。無料でオープンソース。">
   <meta property="og:image" content="../assets/screens/hero.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" hreflang="en" href="https://new-wave-software.github.io/WiBar/">
@@ -41,12 +41,14 @@
       <span class="label">セットアップ</span>
       <a href="#install">インストール</a>
       <a href="#privacy">プライバシーと権限</a>
+      <span class="label">ソース</span>
+      <a href="#build">自分でビルドする</a>
     </nav>
 
     <main>
       <section class="hero">
-        <h1>すべてのウインドウに、<span class="nowrap">それぞれのボタンを。</span></h1>
-        <p class="lede">WiBar は macOS 用のタスクバーです。このガイドでは、バー、スタートメニュー、ウインドウスイッチャー、タイル表示の順に、できることを機能ごとに紹介します。</p>
+        <h1>macOS のウインドウ管理から、<span class="nowrap">ストレスをなくす。</span></h1>
+        <p class="lede">WiBar は macOS 用のタスクバー兼ウインドウマネージャです。無料でオープンソース。</p>
         <figure class="demo">
           <div class="stage" data-demo role="img"
                aria-label="アニメーションのモックアップ：画面下部にタスクバーがあるデスクトップ。ウインドウのボタンをクリックするとそのウインドウが手前に表示され、もう一度クリックするとボタンへ最小化され、バーの左端からスタートメニューが開きます。"></div>
@@ -61,8 +63,8 @@
         <h2>タスクバー</h2>
         <div class="pair">
           <div class="copy">
-            <p>Dock はアプリごとにアイコンを 1 つ表示します。WiBar はウインドウごとにタイトル付きのボタンを
-              1 つ表示するので、Safari のウインドウが 2 つあればボタンも 2 つです。最小化したウインドウは、タイトルが薄く表示された状態でバーに残ります。</p>
+            <p>複数のディスプレイを使っていたり、同じアプリでいくつもウインドウを開いていたりすると、macOS で目的のウインドウを探すのは意外と面倒です。</p>
+            <p>WiBar は、Windows や Linux でおなじみのタスクバーを Mac に持ち込みます。ディスプレイごとに専用のタスクバーがあり、ワンクリックでウインドウを切り替えられます。</p>
             <dl class="rows">
               <dt>クリック</dt><dd>ウインドウを手前に表示します。もう一度クリックすると最小化します。</dd>
               <dt>右クリック</dt><dd>手前に表示、最小化／元に戻す、ウインドウを閉じる、終了、タイル表示、別のディスプレイへ移動、タスクバーにピン留め。</dd>
@@ -75,7 +77,7 @@
         </div>
         <ul class="notes">
           <li><strong>ピン留めしたアプリ。</strong>よく使うアプリをバーに置いて、ワンクリックで開けます。</li>
-          <li><strong>バッジ。</strong>Dock の未読件数が、各ウインドウのボタンに表示されます。</li>
+          <li><strong>バッジ。</strong>Dock の通知件数が、各ウインドウのボタンに表示されます。</li>
           <li><strong>オーバーフロー。</strong>ウインドウが入りきらないときは、残りがバーの端のメニューにまとまります。</li>
         </ul>
       </section>
@@ -137,7 +139,7 @@
             <li><strong>タイトル。</strong>ウインドウタイトルの表示形式と省略方法を選べます。</li>
             <li><strong>バーを隠す。</strong>セカンダリディスプレイのみ、またはすべてのディスプレイ。</li>
             <li><strong>Dock との配置。</strong>Dock を覆う、Dock の後ろ、Dock の上、Dock の左右から選べます。</li>
-            <li><strong>Dock の設定。</strong>最小化のエフェクト（ジニー、スケール、吸い込み）、Dock を自動的に隠すかどうか、隠れた Dock が現れるまでの時間。</li>
+            <li><strong>Dock の設定。</strong>最小化のエフェクト、Dock を自動的に隠すかどうか、隠れた Dock が現れるまでの時間。</li>
             <li><strong>検索。</strong>設定項目の名前からパネルを探せます。</li>
             <li><strong>そのほか。</strong>英語と日本語、ライトとダーク、ログイン時に起動。</li>
           </ul>
@@ -166,8 +168,24 @@
         </div>
       </section>
 
+      <section id="build" class="chapter">
+        <h2>自分でビルドする</h2>
+        <p>WiBar はオープンソースなので、コードを確認して、お使いの Mac でアプリをビルドできます。Xcode 26.3 以降が必要です。</p>
+        <ol class="steps">
+          <li>ソースを取得します。Xcode プロジェクトは <code>WiBar/</code> ディレクトリにあります：
+            <pre><code>git clone https://github.com/new-wave-software/WiBar.git
+cd WiBar/WiBar</code></pre></li>
+          <li>リリースビルドを作成して DMG にまとめます。<code>dist/WiBar-&lt;version&gt;.dmg</code> に出力されます：
+            <pre><code>./scripts/make-dmg.sh</code></pre></li>
+          <li>DMG を開いて WiBar を「アプリケーション」にドラッグし、システム設定 → プライバシーとセキュリティ → アクセシビリティで WiBar をオンにします。</li>
+        </ol>
+        <p class="fine">クローンしたままの状態で、アドホック署名でビルドできます。アドホック署名のビルドは毎回署名が変わるため、ビルドし直すたびに macOS がアクセシビリティのアクセスを取り消し、WiBar をもう一度オンにする必要があります。これを避けるには、ご自身の Apple Development チームで署名します。<code>WiBar/Config/Local.xcconfig</code> を作成し、<code>DEVELOPMENT_TEAM = YOUR_TEAM_ID</code> と記述してください。詳しくは
+          <a href="https://github.com/new-wave-software/WiBar#building-from-source">README</a> をご覧ください。</p>
+      </section>
+
       <footer>
         <p>WiBar は GPL-3.0 ライセンスのフリーソフトウェアです。<a href="https://github.com/new-wave-software/WiBar">ソースコード</a>と<a href="https://github.com/new-wave-software/WiBar/issues">Issues</a> は GitHub にあります。このページの画面は、架空のアプリとウインドウを描いたモックアップです。</p>
+        <p><strong>利用条件。</strong>WiBar は「現状のまま」提供され、いかなる保証もありません。ご利用はご自身の責任でお願いします。</p>
       </footer>
     </main>
   </div>

@@ -186,7 +186,8 @@ kbd {
 
 /* Install */
 .steps { list-style: none; counter-reset: step; display: flex; flex-wrap: wrap; gap: 24px 36px; font-size: 16px; color: var(--muted); }
-.steps li { flex: 1 1 220px; counter-increment: step; }
+.steps li { flex: 1 1 220px; min-width: 0; counter-increment: step; }
+.steps pre { margin-top: 10px; }
 .steps li::before { content: counter(step); display: block; font-size: 40px; font-weight: 300; line-height: 1; color: var(--fg); margin-bottom: 10px; }
 code { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
 pre { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--code-bg); overflow-x: auto; }
@@ -195,6 +196,7 @@ pre { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--code-
 .cols p { flex: 1 1 300px; }
 
 footer { border-top: 1px solid var(--line); padding-top: 22px; font-size: 15px; color: var(--muted); }
+footer p + p { margin-top: 10px; }
 
 @media (max-width: 860px) {
   .top { padding: 14px 20px; }

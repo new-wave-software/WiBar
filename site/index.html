@@ -41,13 +41,14 @@
       <span class="label">Setup</span>
       <a href="#install">Install</a>
       <a href="#privacy">Privacy and permissions</a>
+      <span class="label">Source</span>
+      <a href="#build">Build it yourself</a>
     </nav>
 
     <main>
       <section class="hero">
         <h1>Taking the frustration out of managing windows on macOS.</h1>
-        <p class="lede">WiBar is a taskbar for macOS. Free and open source. This guide walks through what it does, one
-          feature at a time: the bar, the Start menu, the window switcher and tiling.</p>
+        <p class="lede">WiBar is a taskbar and window manager for macOS. Free and open source.</p>
         <figure class="demo">
           <div class="stage" data-demo role="img"
                aria-label="Animated mockup: a desktop with a taskbar along the bottom. Clicking a window's button brings that window to the front, clicking it again minimizes it into the button, and the Start menu opens from the left end of the bar."></div>
@@ -62,8 +63,10 @@
         <h2>Taskbar</h2>
         <div class="pair">
           <div class="copy">
-            <p>The Dock shows one icon per app. WiBar shows one button per window, with its title,
-              so two Safari windows are two buttons. Minimized windows stay on the bar with dimmed titles.</p>
+            <p>If you use multiple displays or keep several windows open in the same app, you know
+              how frustrating it can be to find the right window on macOS.</p>
+            <p>WiBar brings the familiar Windows and Linux taskbar experience to the Mac, with a
+              separate taskbar on each display and one-click window switching.</p>
             <dl class="rows">
               <dt>Click</dt><dd>Focus the window. Click again to minimize it.</dd>
               <dt>Right-click</dt><dd>Bring to Front, Minimize or Restore, Close Window, Quit, Tile,
@@ -77,7 +80,7 @@
         </div>
         <ul class="notes">
           <li><strong>Pinned apps.</strong> Keep favorite apps on the bar and open them with one click.</li>
-          <li><strong>Badges.</strong> Unread counts from the Dock appear on each window's button.</li>
+          <li><strong>Badges.</strong> Notification counts from the Dock appear on each window's button.</li>
           <li><strong>Overflow.</strong> When there are more windows than fit, the rest go into a menu at the end of the bar.</li>
         </ul>
       </section>
@@ -152,7 +155,7 @@
             <li><strong>Titles.</strong> Choose how window titles are shortened.</li>
             <li><strong>Auto-hide.</strong> On secondary displays or on all of them.</li>
             <li><strong>With the Dock.</strong> Cover it, or sit behind, above or around it.</li>
-            <li><strong>Dock settings.</strong> The minimize effect (Genie, Scale or Suck), whether the
+            <li><strong>Dock settings.</strong> The minimize effect, whether the
               Dock hides automatically, and how long a hidden Dock waits before it appears.</li>
             <li><strong>Search.</strong> Find a pane by the settings inside it.</li>
             <li><strong>Also.</strong> English and Japanese, light and dark, launch at login.</li>
@@ -189,11 +192,34 @@
         </div>
       </section>
 
+      <section id="build" class="chapter">
+        <h2>Build it yourself</h2>
+        <p>WiBar is open source, so you can read the code and build the app on your own Mac.
+          You need Xcode 26.3 or later.</p>
+        <ol class="steps">
+          <li>Get the source. The Xcode project is in the <code>WiBar/</code> directory:
+            <pre><code>git clone https://github.com/new-wave-software/WiBar.git
+cd WiBar/WiBar</code></pre></li>
+          <li>Build a release and package it as a DMG. It lands in <code>dist/WiBar-&lt;version&gt;.dmg</code>:
+            <pre><code>./scripts/make-dmg.sh</code></pre></li>
+          <li>Open the DMG, drag WiBar to Applications and turn it on in
+            System Settings → Privacy &amp; Security → Accessibility.</li>
+        </ol>
+        <p class="fine">A fresh clone builds as is, ad-hoc signed. An ad-hoc build gets a new signature
+          each time, so macOS revokes Accessibility access after every rebuild and you have to turn
+          WiBar on again. To avoid that, sign with your own Apple Development team: create
+          <code>WiBar/Config/Local.xcconfig</code> containing
+          <code>DEVELOPMENT_TEAM = YOUR_TEAM_ID</code>. More in the
+          <a href="https://github.com/new-wave-software/WiBar#building-from-source">README</a>.</p>
+      </section>
+
       <footer>
         <p>WiBar is free software under the GPL-3.0 license.
           <a href="https://github.com/new-wave-software/WiBar">Source code</a> and
           <a href="https://github.com/new-wave-software/WiBar/issues">issues</a> are on GitHub.
           The screens on this page are drawn mockups with made-up apps and windows.</p>
+        <p><strong>Terms of use.</strong> WiBar is provided “as is”, without warranty of any kind.
+          You use it at your own risk.</p>
       </footer>
     </main>
   </div>
