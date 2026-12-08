@@ -24,13 +24,17 @@ struct WindowTabMenuView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            row(lang[.bringToFront], "macwindow.on.rectangle") { WindowActions.focus(window) }
+            row(lang[.bringToFront], "macwindow.on.rectangle",
+                id: AccessibilityID.TabMenu.bringToFront) { WindowActions.focus(window) }
             if window.isMinimized {
-                row(lang[.restore], "arrow.up.left.and.arrow.down.right") { WindowActions.focus(window) }
+                row(lang[.restore], "arrow.up.left.and.arrow.down.right",
+                    id: AccessibilityID.TabMenu.restore) { WindowActions.focus(window) }
             } else {
-                row(lang[.minimize], "arrow.down.right.and.arrow.up.left") { WindowActions.minimize(window) }
+                row(lang[.minimize], "arrow.down.right.and.arrow.up.left",
+                    id: AccessibilityID.TabMenu.minimize) { WindowActions.minimize(window) }
             }
-            row(lang[.closeWindow], "xmark") { WindowActions.close(window) }
+            row(lang[.closeWindow], "xmark",
+                id: AccessibilityID.TabMenu.close) { WindowActions.close(window) }
             if tilingEnabled && !window.isFullScreen {
                 separator
                 TileSlotPicker(window: window, dismiss: dismiss)
@@ -41,7 +45,8 @@ struct WindowTabMenuView: View {
             }
             separator
             pinRow
-            row(L10n.quitApp(window.appName, lang), "power") { WindowActions.quitApp(window) }
+            row(L10n.quitApp(window.appName, lang), "power",
+                id: AccessibilityID.TabMenu.quitApp) { WindowActions.quitApp(window) }
         }
         .padding(6)
         .frame(width: Self.width)
@@ -54,7 +59,7 @@ struct WindowTabMenuView: View {
         .barSurface(style: style, cornerRadius: style == .liquidGlass ? 14 : 10)
     }
 
-    private func row(_ title: String, _ symbol: String,
+    private func row(_ title: String, _ symbol: String, id: String,
                      action: @escaping () -> Void) -> some View {
         MenuRow(title: title, action: {
             action()
@@ -62,6 +67,7 @@ struct WindowTabMenuView: View {
         }) {
             Image(systemName: symbol)
         }
+        .accessibilityIdentifier(id)
     }
 
     private var separator: some View {
@@ -96,10 +102,11 @@ struct WindowTabMenuView: View {
     private var pinRow: some View {
         if let bundleID = window.bundleID {
             if pinStore.isPinned(bundleID) {
-                row(lang[.unpinFromTaskbar], "pin.slash") { pinStore.unpin(bundleID) }
+                row(lang[.unpinFromTaskbar], "pin.slash",
+                    id: AccessibilityID.TabMenu.unpin) { pinStore.unpin(bundleID) }
             } else if let path = NSRunningApplication(processIdentifier: window.pid)?
                 .bundleURL?.path {
-                row(lang[.pinToTaskbar], "pin") {
+                row(lang[.pinToTaskbar], "pin", id: AccessibilityID.TabMenu.pin) {
                     pinStore.toggle(TaskbarPin(bundleID: bundleID, path: path,
                                                name: window.appName))
                 }

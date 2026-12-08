@@ -10,8 +10,10 @@ struct SwitcherSettingsTests {
         #expect(SwitcherShortcut.custom.presetHotkey == nil)
     }
 
-    @Test func scopeDefaultsToAllDisplays() {
-        #expect(SwitcherScope.stored(rawValue: 99) == .allDisplays)
+    @Test func scopeDefaultsToCurrentDisplay() {
+        #expect(SwitcherScope.stored(rawValue: 0) == .currentDisplay)
+        #expect(SwitcherScope.stored(rawValue: 1) == .allDisplays)
+        #expect(SwitcherScope.stored(rawValue: 99) == .currentDisplay)
         #expect(SwitcherScope.stored(rawValue: 2) == .currentDisplay)
         #expect(SwitcherScope.stored(rawValue: 3) == .activeApp)
     }

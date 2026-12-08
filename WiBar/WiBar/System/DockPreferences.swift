@@ -80,6 +80,25 @@ enum DockPreferences {
         restartDock()
     }
 
+    /// Puts automatic hiding and the reveal delay back on `DockDefaults`
+    /// ("Reset All Settings"), with at most one Dock restart.
+    static func resetToDefaults() {
+        let needsAutoHide = autoHide != DockDefaults.autoHide
+        let needsDelay = revealDelay != DockDefaults.revealDelay
+        guard needsAutoHide || needsDelay else { return }
+        let domain = DockAutoHide.dockDomain as CFString
+        if needsAutoHide {
+            CFPreferencesSetAppValue(DockAutoHide.dockKey as CFString,
+                                     DockDefaults.autoHide ? kCFBooleanTrue : kCFBooleanFalse, domain)
+        }
+        if needsDelay {
+            CFPreferencesSetAppValue(DockRevealDelay.dockKey as CFString,
+                                     DockDefaults.revealDelay.seconds.map { $0 as CFNumber }, domain)
+        }
+        guard CFPreferencesAppSynchronize(domain) else { return }
+        restartDock()
+    }
+
     private static func restartDock() {
         let killall = Process()
         killall.executableURL = URL(fileURLWithPath: "/usr/bin/killall")

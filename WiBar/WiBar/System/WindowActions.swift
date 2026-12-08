@@ -9,6 +9,9 @@ import ApplicationServices
 enum WindowActions {
     private static var cooldowns: AXCooldowns { .shared }
 
+    /// Where `minimize` looks up what lies under a window; set at startup.
+    static weak var tracker: WindowTracker?
+
     /// The AX element for a tracked window; nil when the app is parked, does
     /// not answer, or no longer lists the window.
     private static func axWindow(for window: TrackedWindow) -> AXUIElement? {
@@ -35,25 +38,60 @@ enum WindowActions {
     /// brings any other one forward.
     ///
     /// The tracked state lags the real one — a window stays in the on-screen
-    /// list, still marked focused, for the whole minimize animation — so the
-    /// decision is made on the window's live minimized flag. Otherwise a
-    /// second click soon after the first would minimize the already
-    /// minimized window again and appear to do nothing.
+    /// list, still marked focused, for the whole minimize animation, and one
+    /// that was just restored is not marked focused until the next refresh —
+    /// so the decision is made on the window's live minimized flag and live
+    /// focus. Otherwise a second click soon after the first would repeat
+    /// what the first one did and appear to do nothing.
     static func toggle(_ window: TrackedWindow) {
-        guard let ax = axWindow(for: window) else {
+        afterAnimations(of: [window]) { toggleNow(window) }
+    }
+
+    private static func toggleNow(_ window: TrackedWindow) {
+        guard let ax = axWindow(for: window),
+              let minimized = liveMinimized(ax, window) else {
             activateApp(window)
             return
         }
-        guard let minimized = liveMinimized(ax, window) else {
+        if minimized {
+            focus(ax, window, minimized: true)
+            return
+        }
+        guard let focused = liveFocused(ax, window) else {
             activateApp(window)
             return
         }
-        if minimized || !window.isFocused {
-            focus(ax, window, minimized: minimized)
+        if focused {
+            minimize([window], focusedID: window.id)
         } else {
-            timedOut(ax.set(kAXMinimizedAttribute, to: kCFBooleanTrue), window)
+            focus(ax, window, minimized: false)
         }
     }
+
+    /// Runs a click's action now — or, while an app of one of `windows` is
+    /// still playing a minimize or restore the taskbar started and cannot
+    /// answer, as soon as that is over, so a quick second click is carried
+    /// out rather than lost. Only the latest click is kept.
+    static func afterAnimations(of windows: [TrackedWindow],
+                                _ action: @escaping @MainActor () -> Void) {
+        deferredClick?.cancel()
+        deferredClick = nil
+        guard let wait = windows.compactMap({ cooldowns.animationRemaining(pid: $0.pid) }).max() else {
+            action()
+            return
+        }
+        deferredClick = Task { @MainActor in
+            // A beat longer than the pause: the restored window is made main
+            // when the pause ends, and the click must see that.
+            try? await Task.sleep(for: .seconds(wait) + deferredClickSettle)
+            guard !Task.isCancelled else { return }
+            deferredClick = nil
+            action()
+        }
+    }
+
+    private static var deferredClick: Task<Void, Never>?
+    private static let deferredClickSettle = Duration.milliseconds(50)
 
     static func focus(_ window: TrackedWindow) {
         guard let ax = axWindow(for: window),
@@ -73,16 +111,51 @@ enum WindowActions {
         return live.value ?? window.isMinimized
     }
 
+    /// Whether the window has focus right now: its app is frontmost and
+    /// names it as its focused window. Nil when the app timed out and must
+    /// not be messaged again.
+    private static func liveFocused(_ ax: AXUIElement, _ window: TrackedWindow) -> Bool? {
+        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == window.pid else {
+            return false
+        }
+        let focused: AXResult<AXUIElement> = AXUIElement.application(pid: window.pid)
+            .read(kAXFocusedWindowAttribute)
+        if timedOut(focused.error, window) { return nil }
+        return focused.value.map { CFEqual($0, ax) } ?? false
+    }
+
+    /// True when the window is on screen and has focus right now, for
+    /// callers outside this file; false when that cannot be read.
+    static func hasFocusNow(_ window: TrackedWindow) -> Bool {
+        guard let ax = axWindow(for: window), liveMinimized(ax, window) == false else { return false }
+        return liveFocused(ax, window) ?? false
+    }
+
     private static func focus(_ ax: AXUIElement, _ window: TrackedWindow, minimized: Bool) {
-        if minimized,
-           timedOut(ax.set(kAXMinimizedAttribute, to: kCFBooleanFalse), window) {
-            activateApp(window)
-            return
+        if minimized {
+            let restored = ax.set(kAXMinimizedAttribute, to: kCFBooleanFalse)
+            if timedOut(restored, window) {
+                activateApp(window)
+                return
+            }
+            if restored == .success {
+                // The app answers nothing while the window animates out of
+                // the Dock, and a request to make the window main sent
+                // before the animation is accepted and then forgotten: the
+                // window would come back on top without its app's focus, and
+                // the next click would focus it instead of minimizing it.
+                // So the app is left alone for the animation and the window
+                // is made main once it is over. The restore itself already
+                // puts the window in front.
+                activateApp(window)
+                animationStarted(in: [window.pid]) { settleRestored(window) }
+                return
+            }
         }
         // Raise alone leaves the app's main/focused window unchanged, and
-        // activating an app that is already frontmost does nothing, so a
-        // window restored from the Dock would never read as focused and the
-        // next click would focus it again instead of minimizing it.
+        // activating an app that is already frontmost does nothing, so the
+        // window would never read as focused and the next click would focus
+        // it again instead of minimizing it.
         if timedOut(ax.set(kAXMainAttribute, to: kCFBooleanTrue), window) {
             activateApp(window)
             return
@@ -91,17 +164,98 @@ enum WindowActions {
         activateApp(window)
     }
 
-    static func minimize(_ window: TrackedWindow) {
-        guard let ax = axWindow(for: window) else { return }
-        timedOut(ax.set(kAXMinimizedAttribute, to: kCFBooleanTrue), window)
+    /// After a restore animation: makes the window its app's main window
+    /// unless it already is, or the user has moved on to another app.
+    private static func settleRestored(_ window: TrackedWindow) {
+        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == window.pid,
+              let ax = axWindow(for: window) else { return }
+        let main: AXResult<Bool> = ax.read(kAXMainAttribute)
+        if timedOut(main.error, window) || main.value == true { return }
+        timedOut(ax.set(kAXMainAttribute, to: kCFBooleanTrue), window)
     }
 
-    /// Live minimized flag for callers outside this file; false when it
-    /// cannot be read.
-    static func isMinimizedNow(_ window: TrackedWindow) -> Bool {
-        guard let ax = axWindow(for: window) else { return false }
-        return liveMinimized(ax, window) ?? false
+    /// The apps in `pids` were just told to minimize or restore a window.
+    /// They answer nothing until the animation ends, so they are skipped
+    /// until then rather than left to time out (which would stall the bars
+    /// and park the app); after that `settle` runs and the bars catch up.
+    private static func animationStarted(in pids: Set<pid_t>,
+                                         then settle: @escaping @MainActor () -> Void = {}) {
+        guard !pids.isEmpty else { return }
+        pids.forEach { cooldowns.noteAnimating(pid: $0) }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(AXBackoff.animationPause))
+            settle()
+            refreshBars?()
+        }
     }
+
+    /// Refreshes the tracker and everything derived from it; set at startup.
+    static var refreshBars: (@MainActor () -> Void)?
+
+    static func minimize(_ window: TrackedWindow) {
+        minimize([window])
+    }
+
+    /// Minimizes `windows` together. When one of them has focus, focus goes
+    /// to the window underneath (`MinimizeSuccessor`) first. `focusedID`
+    /// names the window known to have focus right now, overriding the
+    /// tracked flags, which lag.
+    ///
+    /// An app that is active when its key window is minimized raises another
+    /// of its own windows once the animation ends, over whatever app was
+    /// really next in line. It settles that the moment the minimize is
+    /// requested, so activating the other app afterwards is too late: the
+    /// successor is focused first, and the minimize waits until the app has
+    /// lost its active state.
+    static func minimize(_ windows: [TrackedWindow], focusedID: UInt32? = nil) {
+        var windows = windows
+        if let focusedID {
+            for index in windows.indices {
+                windows[index].isFocused = windows[index].id == focusedID
+            }
+        }
+        guard let leaving = windows.first(where: \.isFocused),
+              let tracker,
+              let successor = MinimizeSuccessor.window(after: windows,
+                                                       stackingOrder: tracker.stackingOrder,
+                                                       windows: tracker.windows)
+        else {
+            setMinimized(windows)
+            return
+        }
+        focus(successor)
+        Task { @MainActor [windows] in
+            await waitUntilInactive(pid: leaving.pid)
+            setMinimized(windows)
+        }
+    }
+
+    /// Every window is looked up before the first one is told to go: an app
+    /// stops answering as soon as one of its windows starts to animate.
+    private static func setMinimized(_ windows: [TrackedWindow]) {
+        let targets = windows.compactMap { window in axWindow(for: window).map { (window, $0) } }
+        var animating: Set<pid_t> = []
+        for (window, ax) in targets where cooldowns.allows(pid: window.pid) {
+            let error = ax.set(kAXMinimizedAttribute, to: kCFBooleanTrue)
+            if !timedOut(error, window), error == .success { animating.insert(window.pid) }
+        }
+        animationStarted(in: animating)
+    }
+
+    /// Returns once the app is no longer the active one, plus a beat for the
+    /// app itself to process the change; gives up after `handOffTimeout` so a
+    /// refused activation still ends in a minimized window.
+    private static func waitUntilInactive(pid: pid_t) async {
+        let deadline = ContinuousClock.now + handOffTimeout
+        while ContinuousClock.now < deadline,
+              NSRunningApplication(processIdentifier: pid)?.isActive == true {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        try? await Task.sleep(for: handOffSettle)
+    }
+
+    private static let handOffTimeout = Duration.milliseconds(300)
+    private static let handOffSettle = Duration.milliseconds(30)
 
     static func close(_ window: TrackedWindow) {
         guard let ax = axWindow(for: window) else { return }

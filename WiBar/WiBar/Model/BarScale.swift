@@ -12,6 +12,8 @@ enum BarScale: Int, CaseIterable, Sendable {
 
     /// UserDefaults key (Bool): non-primary displays use the compact height.
     static let compactOnSecondaryStorageKey = "compactOnSecondaryDisplays"
+    /// Value used when the key is unset.
+    static let compactOnSecondaryDefault = true
 
     /// Start-menu "Toggle bar size" toggle: compact flips to full, every other
     /// size (full or match-dock) flips to compact.

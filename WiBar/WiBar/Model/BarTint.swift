@@ -22,12 +22,12 @@ enum BarTint {
     /// The active chip sits a fixed frost step above the bar tint, capped
     /// just under fully opaque so a maxed slider never produces a solid slab.
     static func activeFillOpacity(for tint: Double) -> Double {
-        min(tint + 0.22, 0.98)
+        min(tint + 0.26, 0.98)
     }
 
-    /// The chip's border tracks its fill at two-thirds strength so the
-    /// edge never outweighs the chip.
+    /// The chip's rim is a step brighter than its fill, so the focused tab
+    /// keeps a crisp edge on the frosted island.
     static func activeStrokeOpacity(for tint: Double) -> Double {
-        activeFillOpacity(for: tint) * 2 / 3
+        min(activeFillOpacity(for: tint) + 0.14, 1)
     }
 }

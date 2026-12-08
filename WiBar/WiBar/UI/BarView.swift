@@ -22,7 +22,6 @@ struct BarView: View {
     /// Width of the start button (StartMenuButton's icon frame).
     private static let startButtonWidth: CGFloat = 28
     private static let barSpace = "bar"
-
     /// Base (unshifted) frame of every tab, keyed by item id; feeds the drag
     /// hit-test in BarView+Drag.swift.
     @State var tabFrames: [String: CGRect] = [:]
@@ -34,28 +33,30 @@ struct BarView: View {
     @AppStorage(StartMenuPosition.storageKey) private var startMenuPositionRaw = StartMenuPosition.off.rawValue
     @AppStorage(BarTint.storageKey) private var barTint = BarTint.default
     @AppStorage(Tiling.enabledStorageKey) private var tilingEnabled = Tiling.enabledDefault
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        // Glass renders its tint only in active windows, and the bar
-        // panel is permanently inactive (non-activating agent panel) —
-        // so the tint is a plain fill drawn on top of the glass instead.
-        // Modifier order matters: the fill must sit between the glass
-        // material and the content; anything behind the glass is occluded.
-        // A strong tint paints the bar with the same primary color the
-        // text uses, so the content's foreground flips to the theme's
-        // opposite color; the fill itself is `Color.primary`, which
-        // resolves from the color scheme and ignores the override.
         if isEmptyWing {
             // Nothing spilled over to this wing: draw no bar at all rather
             // than an empty slab beside the Dock.
             Color.clear
         } else {
-            barContent
-                .foregroundStyle(tintedForeground)
-                .background(RoundedRectangle(cornerRadius: surfaceRadius)
-                    .fill(Color.primary.opacity(style == .liquidGlass ? barTint : 0)))
-                .barSurface(style: style, cornerRadius: surfaceRadius)
+            surface(barContent)
+        }
+    }
+
+    /// The glass island is drawn dark-frosted with white content whatever
+    /// the system appearance, so its whole subtree resolves as dark; the
+    /// tint slider adds white veil on top, and a strong one flips the
+    /// content to black. Classic sits on the plain system material.
+    @ViewBuilder
+    private func surface(_ content: some View) -> some View {
+        if style == .liquidGlass {
+            content
+                .foregroundStyle(BarTint.flipsForeground(for: barTint) ? Color.black : Color.white)
+                .islandSurface(cornerRadius: surfaceRadius, tint: barTint)
+                .environment(\.colorScheme, .dark)
+        } else {
+            content.barSurface(style: style, cornerRadius: surfaceRadius)
         }
     }
 
@@ -63,7 +64,12 @@ struct BarView: View {
 
     /// Padding left and right of the content; grows with the corner radius so
     /// the first and last tabs stay clear of a strongly rounded wing's corners.
-    private var sidePadding: CGFloat { max(6, (surfaceRadius / 2).rounded()) }
+    /// The glass capsule holds pill-shaped tabs, which stay concentric with
+    /// it at one point more than the vertical padding.
+    private var sidePadding: CGFloat {
+        if case .whole = segment, style == .liquidGlass { return 5 }
+        return max(6, (surfaceRadius / 2).rounded())
+    }
 
     /// The start button's edge while it lives on the bar; nil when hidden.
     private var startButtonEdge: StartMenuPosition? {
@@ -88,20 +94,11 @@ struct BarView: View {
         return split(currentItems()).rows.allSatisfy(\.isEmpty)
     }
 
-    /// In classic mode the material carries no tint, so the foreground never
-    /// flips; only glass uses the tinted-primary override.
-    private var tintedForeground: AnyShapeStyle {
-        guard style == .liquidGlass, BarTint.flipsForeground(for: barTint) else {
-            return AnyShapeStyle(.primary)
-        }
-        return AnyShapeStyle(colorScheme == .dark ? Color.black : Color.white)
-    }
-
     private var barContent: some View {
         let (lines, overflow) = split(currentItems())
         return HStack(spacing: Self.tabSpacing) {
             if showsStartButton(at: .left) {
-                StartMenuButton(toggle: toggleStartMenu)
+                StartMenuButton(toggle: toggleStartMenu, cornerRadius: style.tabCornerRadius)
             }
             // One HStack per row; the start buttons beside them span them all.
             VStack(alignment: .leading, spacing: BarRows.spacing) {
@@ -122,7 +119,7 @@ struct BarView: View {
                 }
             }
             if showsStartButton(at: .right) {
-                StartMenuButton(toggle: toggleStartMenu)
+                StartMenuButton(toggle: toggleStartMenu, cornerRadius: style.tabCornerRadius)
             }
         }
         .coordinateSpace(name: Self.barSpace)

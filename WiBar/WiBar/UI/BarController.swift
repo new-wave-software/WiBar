@@ -71,14 +71,16 @@ final class BarController: NSObject {
         let screens = NSScreen.screens.map { (frame: $0.frame, visibleFrame: $0.visibleFrame) }
         let scale = BarScale(rawValue: UserDefaults.standard.integer(forKey: BarScale.storageKey)) ?? .default
         let primary = scale.height(base: defaultHeight, dockHeight: DockMetrics.dockHeight(screens: screens).map(Double.init))
-        let secondary = UserDefaults.standard.bool(forKey: BarScale.compactOnSecondaryStorageKey)
+        let compactOnSecondary = UserDefaults.standard.object(forKey: BarScale.compactOnSecondaryStorageKey) as? Bool
+            ?? BarScale.compactOnSecondaryDefault
+        let secondary = compactOnSecondary
             ? BarScale.compact.height(base: defaultHeight, dockHeight: nil)
             : primary
         return (primary, secondary)
     }
 
     private static var storedDockLayout: DockLayout {
-        DockLayout(rawValue: UserDefaults.standard.integer(forKey: DockLayout.storageKey)) ?? .cover
+        DockLayout.resolve(storedRaw: UserDefaults.standard.object(forKey: DockLayout.storageKey) as? Int)
     }
 
     private static var currentSignature: Signature {
@@ -135,7 +137,7 @@ final class BarController: NSObject {
             let rows = isSplit ? BarRows.count(height: frames[0].height) : 1
             let cornerRadius = isSplit
                 ? DockLayout.wingCornerRadius(height: frames[0].height, style: style)
-                : style.cornerRadius
+                : style.barCornerRadius(height: frames[0].height)
             if !hides {
                 revealedBarTops[screenID] = frames.map(\.maxY).max()
             }

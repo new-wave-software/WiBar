@@ -14,6 +14,11 @@ enum L10n {
         case appearanceDark
         case language
         case languageSystem
+        case resetSettings
+        case resetSettingsHelp
+        case resetSettingsConfirmTitle
+        case resetSettingsConfirm
+        case cancel
 
         // Settings — sidebar groups
         case groupTaskbar
@@ -283,6 +288,11 @@ private extension L10n.Key {
         case .appearanceDark: "Dark"
         case .language: "Language"
         case .languageSystem: "System"
+        case .resetSettings: "Reset All Settings…"
+        case .resetSettingsHelp: "Puts every WiBar option back on its default, including hiding the Dock automatically (the Dock restarts if that changes). Pinned apps are kept."
+        case .resetSettingsConfirmTitle: "Reset all settings to their defaults?"
+        case .resetSettingsConfirm: "Reset"
+        case .cancel: "Cancel"
 
         case .groupTaskbar: "Taskbar"
         case .groupWindows: "Windows"
@@ -500,6 +510,11 @@ private extension L10n.Key {
         case .appearanceDark: "ダーク"
         case .language: "言語"
         case .languageSystem: "システム"
+        case .resetSettings: "すべての設定をリセット…"
+        case .resetSettingsHelp: "WiBar のすべてのオプションをデフォルトに戻します。Dock を自動的に隠す設定も含まれます（変更された場合は Dock が再起動します）。ピン留めしたアプリは保持されます。"
+        case .resetSettingsConfirmTitle: "すべての設定をデフォルトに戻しますか？"
+        case .resetSettingsConfirm: "リセット"
+        case .cancel: "キャンセル"
 
         case .groupTaskbar: "タスクバー"
         case .groupWindows: "ウインドウ"

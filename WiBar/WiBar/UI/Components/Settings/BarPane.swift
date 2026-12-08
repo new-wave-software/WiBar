@@ -7,10 +7,10 @@ struct BarPane: View {
     @AppStorage(BarScale.storageKey) private var barScaleRaw = BarScale.default.rawValue
     @AppStorage(BarStyle.storageKey) private var barStyleRaw = BarStyle.default.rawValue
     @AppStorage(BarTint.storageKey) private var barTint = BarTint.default
-    @AppStorage(BarScale.compactOnSecondaryStorageKey) private var compactOnSecondary = false
+    @AppStorage(BarScale.compactOnSecondaryStorageKey) private var compactOnSecondary = BarScale.compactOnSecondaryDefault
     @AppStorage(BarAutoHide.storageKey) private var autoHideRaw = BarAutoHide.off.rawValue
     @AppStorage(MaximizeGuard.disabledStorageKey) private var maximizeGuardDisabled = false
-    @AppStorage(DockLayout.storageKey) private var dockLayoutRaw = DockLayout.cover.rawValue
+    @AppStorage(DockLayout.storageKey) private var dockLayoutRaw = DockLayout.default.rawValue
 
     /// Mirror the Dock's own preferences, which stay the source of truth.
     @State private var dockAutoHide = DockAutoHide.systemDefault

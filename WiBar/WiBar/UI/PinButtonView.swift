@@ -8,6 +8,8 @@ struct PinButtonView: View {
     let pin: TaskbarPin
     let open: () -> Void
     let unpin: () -> Void
+    /// Radius of the hover highlight; the bar passes its style's tab radius.
+    var cornerRadius: CGFloat = 6
 
     @CurrentLanguage private var lang
 
@@ -19,11 +21,17 @@ struct PinButtonView: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture { open() }
-            .hoverHighlight()
+            .hoverHighlight(cornerRadius: cornerRadius)
             .contextMenu {
                 Button(lang[.unpinFromTaskbar], systemImage: "pin.slash") { unpin() }
             }
             .barTooltip(pin.name)
+            // A bare icon has no accessibility presence; name it after the app.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(pin.name)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { open() }
+            .accessibilityIdentifier(AccessibilityID.pin)
     }
 }
 

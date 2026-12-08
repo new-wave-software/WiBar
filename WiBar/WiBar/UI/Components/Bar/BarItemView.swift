@@ -21,7 +21,8 @@ struct BarItemView: View {
         case .pin(let pin):
             PinButtonView(pin: pin,
                           open: { openPin(pin) },
-                          unpin: { pinStore.unpin(pin.bundleID) })
+                          unpin: { pinStore.unpin(pin.bundleID) },
+                          cornerRadius: style.tabCornerRadius)
         }
     }
 }

@@ -8,9 +8,9 @@ enum Tiling {
     /// UserDefaults key for the feature toggle (Bool); unset = on.
     static let enabledStorageKey = "tilingEnabled"
     static let enabledDefault = true
-    /// UserDefaults key for offering quarters next to halves (Bool); unset = on.
+    /// UserDefaults key for offering quarters next to halves (Bool); unset = off.
     static let quartersStorageKey = "tilingQuarters"
-    static let quartersDefault = true
+    static let quartersDefault = false
     /// UserDefaults key for offering thirds next to halves (Bool); unset = off.
     static let thirdsStorageKey = "tilingThirds"
     static let thirdsDefault = false

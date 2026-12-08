@@ -12,7 +12,7 @@ struct AXCooldownsTests {
         #expect(cooldowns.note(.cannotComplete, pid: 100))
         #expect(!cooldowns.allows(pid: 100))
         #expect(cooldowns.allows(pid: 200))
-        now += AXBackoff.cooldown
+        now += AXBackoff.firstCooldown
         #expect(cooldowns.allows(pid: 100))
     }
 
@@ -30,6 +30,19 @@ struct AXCooldownsTests {
         #expect(!cooldowns.allows(pid: 100))
         #expect(!cooldowns.note(.apiDisabled, pid: 200))
         #expect(cooldowns.allows(pid: 200))
+    }
+
+    @Test func animatingAppIsSkippedForThePause() throws {
+        var now: TimeInterval = 10
+        let cooldowns = AXCooldowns(clock: { now })
+        #expect(cooldowns.animationRemaining(pid: 100) == nil)
+        cooldowns.noteAnimating(pid: 100)
+        #expect(!cooldowns.allows(pid: 100))
+        let remaining = try #require(cooldowns.animationRemaining(pid: 100))
+        #expect(abs(remaining - AXBackoff.animationPause) < 0.0001)
+        now += AXBackoff.animationPause
+        #expect(cooldowns.allows(pid: 100))
+        #expect(cooldowns.animationRemaining(pid: 100) == nil)
     }
 
     @Test func pruneDropsDeadProcesses() {

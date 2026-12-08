@@ -98,6 +98,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.refreshAndEnforce()
             })
         self.tracker = tracker
+        WindowActions.tracker = tracker
+        WindowActions.refreshBars = { [weak self] in self?.refreshAndEnforce() }
         self.barController = barController
         self.monitor = monitor
         self.enforcer = MaximizeEnforcer()

@@ -215,10 +215,14 @@ final class TileManager {
     /// already has focus minimizes the whole group instead, mirroring a
     /// plain tab.
     func activate(_ window: TrackedWindow, in group: [TrackedWindow]) {
-        // The tracked focus flag outlives the minimize animation; a member
-        // that is already minimized is being clicked to come back.
-        if window.isFocused, !WindowActions.isMinimizedNow(window) {
-            group.forEach(WindowActions.minimize)
+        WindowActions.afterAnimations(of: group) { [self] in activateNow(window, in: group) }
+    }
+
+    private func activateNow(_ window: TrackedWindow, in group: [TrackedWindow]) {
+        // Decided on live state: the tracked focus flag outlives the
+        // minimize animation and lags behind a restore.
+        if WindowActions.hasFocusNow(window) {
+            WindowActions.minimize(group, focusedID: window.id)
             return
         }
         for other in group where other.id != window.id { WindowActions.focus(other) }

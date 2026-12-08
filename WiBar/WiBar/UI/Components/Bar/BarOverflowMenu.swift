@@ -38,8 +38,9 @@ struct BarOverflowMenu: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .frame(width: BarOverflow.buttonWidth)
-        .hoverHighlight()
+        .hoverHighlight(cornerRadius: style.tabCornerRadius)
         .barTooltip(L10n.moreWindows(items.count, lang))
+        .accessibilityIdentifier(AccessibilityID.overflowButton)
     }
 
     private func activate(_ item: BarItem) {

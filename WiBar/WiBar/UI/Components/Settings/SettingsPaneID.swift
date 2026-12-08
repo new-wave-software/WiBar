@@ -43,7 +43,7 @@ enum SettingsPaneID: String, CaseIterable {
     /// by what it contains as well as by its own name.
     private var searchKeys: [L10n.Key] {
         switch self {
-        case .general: [.launchAtLogin, .language, .permissions, .accessibility]
+        case .general: [.launchAtLogin, .language, .permissions, .accessibility, .resetSettings]
         case .bar: [.look, .appearance, .style, .styleLiquidGlass, .styleClassic, .barTint, .size,
                     .compactOnSecondary, .hideBar, .dockLayout, .dockAutoHide, .dockRevealDelay, .maximizedRespectBar]
         case .buttons: [.alwaysOrderByApp, .tabTitle, .longTitles, .showTooltips,

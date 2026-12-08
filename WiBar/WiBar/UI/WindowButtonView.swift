@@ -22,12 +22,12 @@ struct WindowButtonView: View {
 
     /// Nil when a tile-group cell is too short for a legible title.
     private var titleFont: Font? {
-        guard isGrouped else { return .callout }
+        guard isGrouped else { return style == .liquidGlass ? .system(size: 12.5) : .callout }
         return TileGroupMetrics.titleSize(iconSize: iconSize).map { .system(size: $0) }
     }
 
     var body: some View {
-        HStack(spacing: iconSize < TileGroupMetrics.fullIconSize ? 4 : 6) {
+        HStack(spacing: iconSize < TileGroupMetrics.fullIconSize ? 4 : style == .liquidGlass ? 7 : 6) {
             if let icon = NSRunningApplication(processIdentifier: window.pid)?.icon {
                 Image(nsImage: icon)
                     .resizable()
@@ -47,12 +47,19 @@ struct WindowButtonView: View {
                     .font(titleFont)
                     .lineLimit(1)
                     .truncationMode((TitleTruncation(rawValue: titleTruncationRaw) ?? .default) == .end ? .tail : .middle)
-                    .foregroundStyle(window.isMinimized ? .secondary : .primary)
+                    .foregroundStyle(window.isMinimized && style != .liquidGlass ? .secondary : .primary)
+                    .opacity(window.isMinimized && style == .liquidGlass
+                             ? IslandMetrics.minimizedTextOpacity : 1)
             }
         }
-        .padding(.horizontal, isGrouped ? 6 : 8)
-        .frame(minWidth: isGrouped ? 0 : 36, maxWidth: isGrouped ? .infinity : 220,
+        .padding(.leading, isGrouped ? 6 : style == .liquidGlass ? 7 : 8)
+        .padding(.trailing, isGrouped ? 6 : style == .liquidGlass ? 12 : 8)
+        // Two frames, so a tab hugs its title when the bar offers no width
+        // (the glass island sizing itself) and still grows to the cap and
+        // squeezes down to the minimum when the bar hands out its own.
+        .frame(maxWidth: isGrouped ? .infinity : style.tabMaxWidth,
                maxHeight: .infinity, alignment: .leading)
+        .frame(minWidth: isGrouped ? 0 : 36, alignment: .leading)
     .background(buttonBackground)
         .contentShape(Rectangle())
         .onTapGesture {
@@ -68,12 +75,21 @@ struct WindowButtonView: View {
                                           style: style, event: event)
         }
         .barTooltip(TitleStyle.appAndTitle.display(title: window.title, appName: window.appName))
+        // One element per tab: assistive tools and UI automation get a
+        // button named after the window instead of a loose icon and text.
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(AccessibilityID.windowTab(focused: window.isFocused,
+                                                           minimized: window.isMinimized))
     }
 
     @ViewBuilder
     private var buttonBackground: some View {
-        // A tile-group cell is square: the group's outline rounds the corners.
-        let shape = RoundedRectangle(cornerRadius: isGrouped ? 0 : 6)
+        // A capsule rather than an oversized radius: a stroked border does
+        // not clamp one the way a fill does.
+        let shape = isGrouped ? AnyShape(Rectangle())
+            : style == .liquidGlass ? AnyShape(Capsule())
+            : AnyShape(RoundedRectangle(cornerRadius: style.tabCornerRadius))
         if window.isFocused && style == .liquidGlass {
             // Opaque `.selection` reads as a hole punched in the glass bar;
             // a frosted translucent chip matches the Liquid Glass material.
@@ -81,8 +97,15 @@ struct WindowButtonView: View {
             // when a strong tint flips the bar's foreground, so it uses the
             // scheme color directly, not the hierarchical `.primary`.
             let chipColor = colorScheme == .dark ? Color.white : Color.black
+            let rim = chipColor.opacity(BarTint.activeStrokeOpacity(for: barTint))
             shape.fill(chipColor.opacity(BarTint.activeFillOpacity(for: barTint)))
-                .overlay(shape.strokeBorder(chipColor.opacity(BarTint.activeStrokeOpacity(for: barTint))))
+                .overlay {
+                    if isGrouped {
+                        Rectangle().strokeBorder(rim)
+                    } else {
+                        Capsule().strokeBorder(rim)
+                    }
+                }
         } else {
             shape.fill(window.isFocused ? AnyShapeStyle(.selection)
                        : isHovering ? AnyShapeStyle(.quaternary)

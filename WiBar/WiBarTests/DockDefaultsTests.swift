@@ -5,7 +5,7 @@ struct DockDefaultsTests {
 
     @Test func untouchedDockGetsBothDefaults() {
         let changes = DockDefaults.changes(alreadyApplied: false, dockAutoHide: nil, dockDelay: nil)
-        #expect(changes == .init(autoHide: true, revealDelaySeconds: 1))
+        #expect(changes == .init(autoHide: true, revealDelaySeconds: 0.5))
     }
 
     @Test func visibleDockIsHidden() {

@@ -24,15 +24,15 @@ struct StartMenuGeometryTests {
         let frame = StartMenuGeometry.frame(size: size, screenFrame: screen,
                                             barHeight: 40, position: .left,
                                             style: .liquidGlass)
-        // x = island leading edge (8); y = 6 (bottom inset) + 40 (bar) + 8 (gap).
-        #expect(frame == CGRect(x: 8, y: 54, width: 700, height: 500))
+        // x = island leading edge (8); y = 3 (bottom inset) + 40 (bar) + 8 (gap).
+        #expect(frame == CGRect(x: 8, y: 51, width: 700, height: 500))
     }
 
     @Test func glassRightPinsToIslandTrailingEdge() {
         let frame = StartMenuGeometry.frame(size: size, screenFrame: screen,
                                             barHeight: 40, position: .right,
                                             style: .liquidGlass)
-        #expect(frame == CGRect(x: 1212, y: 54, width: 700, height: 500))
+        #expect(frame == CGRect(x: 1212, y: 51, width: 700, height: 500))
     }
 
     @Test func respectsScreenOrigin() {
@@ -40,7 +40,7 @@ struct StartMenuGeometryTests {
         let frame = StartMenuGeometry.frame(size: size, screenFrame: offsetScreen,
                                             barHeight: 27, position: .left,
                                             style: .liquidGlass)
-        #expect(frame == CGRect(x: -1432, y: 341, width: 700, height: 500))
+        #expect(frame == CGRect(x: -1432, y: 338, width: 700, height: 500))
     }
 }
 

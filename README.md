@@ -41,6 +41,17 @@ Press ⌘Tab to switch between individual windows, including minimized ones. Cho
 
 Snap windows into halves, quarters, or thirds using keyboard shortcuts or the right-click menu. Click a tile group on the taskbar to bring its windows forward together.
 
+## Recommended setup
+
+WiBar works best with a Dock that hides automatically. The bar then sits at the
+bottom edge of the screen, and the Dock slides in over it when the pointer
+reaches the bottom of the screen.
+
+WiBar sets this up for you the first time it starts: it turns on automatic
+hiding for the Dock and gives it a half-second delay before it appears, so it
+doesn't pop up every time you reach for the bar. You can change both later in
+**Settings → Bar** or in System Settings, and WiBar keeps your choice.
+
 ## Requirements
 
 - macOS 26.2 or later

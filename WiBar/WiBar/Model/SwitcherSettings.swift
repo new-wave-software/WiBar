@@ -47,7 +47,7 @@ enum SwitcherScope: Int, CaseIterable, Sendable {
 
     /// UserDefaults key; the stored value is the raw Int.
     static let storageKey = "switcherScope"
-    static let `default`: SwitcherScope = .allDisplays
+    static let `default`: SwitcherScope = .currentDisplay
 
     static func stored(rawValue: Int) -> SwitcherScope {
         SwitcherScope(rawValue: rawValue) ?? .default

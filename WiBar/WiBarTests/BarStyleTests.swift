@@ -11,8 +11,8 @@ struct BarStyleTests {
         #expect(BarStyle(rawValue: 0) == .liquidGlass)
     }
 
-    @Test func classicIsTheDefault() {
-        #expect(BarStyle.default == .classic)
+    @Test func liquidGlassIsTheDefault() {
+        #expect(BarStyle.default == .liquidGlass)
     }
 
     @Test func rawValueRoundTrips() {
@@ -29,9 +29,22 @@ struct BarStyleTests {
 
     @Test func liquidGlassGeometry() {
         #expect(BarStyle.liquidGlass.horizontalInset == 8)
-        #expect(BarStyle.liquidGlass.bottomInset == 6)
+        #expect(BarStyle.liquidGlass.bottomInset == 3)
         #expect(BarStyle.liquidGlass.cornerRadius == 12)
         #expect(BarStyle.liquidGlass.startMenuGap == 8)
+    }
+
+    @Test func glassBarIsACapsuleOfPills() {
+        #expect(BarStyle.liquidGlass.barCornerRadius(height: 40) == 20)
+        #expect(BarStyle.liquidGlass.barCornerRadius(height: 27) == 13.5)
+        #expect(BarStyle.liquidGlass.tabCornerRadius >= 20)
+        #expect(BarStyle.liquidGlass.tabMaxWidth == 150)
+    }
+
+    @Test func classicBarStaysSquare() {
+        #expect(BarStyle.classic.barCornerRadius(height: 40) == 0)
+        #expect(BarStyle.classic.tabCornerRadius == 6)
+        #expect(BarStyle.classic.tabMaxWidth == 220)
     }
 
     @Test func classicGeometryIsAllZero() {

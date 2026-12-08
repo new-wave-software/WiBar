@@ -8,6 +8,7 @@ struct GeneralPane: View {
 
     @AppStorage(AppLanguage.storageKey) private var languageRaw = AppLanguage.system.rawValue
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var confirmingReset = false
 
     @CurrentLanguage private var lang
 
@@ -35,6 +36,23 @@ struct GeneralPane: View {
                 }
             }
             PermissionsSection(accessibilityGranted: accessibilityGranted)
+            Section {
+                Button(lang[.resetSettings]) { confirmingReset = true }
+            } footer: {
+                Text(lang[.resetSettingsHelp])
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .confirmationDialog(lang[.resetSettingsConfirmTitle], isPresented: $confirmingReset) {
+            Button(lang[.resetSettingsConfirm], role: .destructive) {
+                SettingsReset.keys.forEach(UserDefaults.standard.removeObject(forKey:))
+                DockPreferences.resetToDefaults()
+            }
+            Button(lang[.cancel], role: .cancel) {}
+        } message: {
+            Text(lang[.resetSettingsHelp])
         }
     }
 }

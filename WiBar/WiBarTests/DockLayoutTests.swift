@@ -12,8 +12,12 @@ struct DockLayoutTests {
 
     // MARK: stored values
 
-    @Test func coverIsRawZeroSoUnsetDefaultsDecodeToIt() {
-        #expect(DockLayout(rawValue: 0) == .cover)
+    @Test func unsetResolvesToBehindButStoredZeroStaysCover() {
+        #expect(DockLayout.resolve(storedRaw: nil) == .behind)
+        #expect(DockLayout.resolve(storedRaw: 99) == .behind)
+        // Persisted contract: a stored 0 is an explicit Cover choice.
+        #expect(DockLayout.resolve(storedRaw: 0) == .cover)
+        #expect(DockLayout.resolve(storedRaw: 2) == .around)
     }
 
     @Test func rawValueRoundTrips() {
@@ -170,14 +174,14 @@ struct DockLayoutTests {
     @Test func liftedBarHidesByShrinkingOntoTheDocksTopEdge() {
         let revealed = BarAutoHide.revealedFrame(screenFrame: screen, height: 40,
                                                  style: .liquidGlass, lift: 80)
-        #expect(revealed == CGRect(x: 8, y: 86, width: 1904, height: 40))
+        #expect(revealed == CGRect(x: 8, y: 83, width: 1904, height: 40))
         let hidden = BarAutoHide.hiddenFrame(for: revealed, style: .liquidGlass, lifted: true)
         // Never reaches below the lift, where the Dock is.
         #expect(hidden == CGRect(x: 8, y: 80, width: 1904, height: 2))
     }
 
     @Test func wingHidesBelowTheScreenEdgeLikeAFullBar() {
-        let wing = CGRect(x: 8, y: 6, width: 642, height: 40)
+        let wing = CGRect(x: 8, y: 3, width: 642, height: 40)
         let hidden = BarAutoHide.hiddenFrame(for: wing, style: .liquidGlass, lifted: false)
         #expect(hidden == CGRect(x: 8, y: -38, width: 642, height: 40))
     }

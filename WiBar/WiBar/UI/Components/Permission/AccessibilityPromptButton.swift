@@ -14,6 +14,7 @@ struct AccessibilityPromptButton: View {
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
+        .accessibilityIdentifier(AccessibilityID.permissionButton)
     }
 }
 

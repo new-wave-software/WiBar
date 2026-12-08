@@ -1,8 +1,8 @@
 import CoreGraphics
 
 /// How the bar shares the screen's bottom edge with a Dock showing there,
-/// chosen in Settings. Raw 0 = cover so an unset UserDefaults integer decodes
-/// to the default: the bar sits on the bottom edge and paints over the Dock.
+/// chosen in Settings. A stored raw 0 is an explicit Cover choice, so readers
+/// must treat an *unset* key (not raw 0) as the default — see `resolve`.
 ///
 /// The other layouts only apply to a display whose bottom edge the Dock
 /// permanently occupies (it reserves space there). A hidden Dock, a Dock on a
@@ -22,6 +22,13 @@ enum DockLayout: Int, CaseIterable, Sendable {
 
     /// UserDefaults key; the stored value is the raw Int.
     static let storageKey = "dockLayoutMode"
+    /// Value used when the key is unset.
+    static let `default` = DockLayout.behind
+
+    /// The layout for a stored raw value; nil (unset) or unknown is the default.
+    static func resolve(storedRaw: Int?) -> DockLayout {
+        storedRaw.flatMap(DockLayout.init(rawValue:)) ?? .default
+    }
 
     /// Whether the bar's window sits just below the Dock's level, so the
     /// Dock (also one that slides in from hiding) appears in front of it.

@@ -18,6 +18,8 @@ final class WindowTracker {
     /// observation so bars don't re-render on every focus change.
     @ObservationIgnored private(set) var mru = WindowMRU()
     @ObservationIgnored private(set) var focusedWindowID: UInt32?
+    /// On-screen window IDs front to back (CG order), as of the last refresh.
+    @ObservationIgnored private(set) var stackingOrder: [UInt32] = []
     @ObservationIgnored private let source: WindowSource
     @ObservationIgnored private var settleRefresh: Task<Void, Never>?
     private static let settleDelayMilliseconds = 250
@@ -43,6 +45,7 @@ final class WindowTracker {
                           stackingOrder: snapshot.cgWindows.map(\.windowID),
                           focusedID: snapshot.focusedWindowID)
         focusedWindowID = snapshot.focusedWindowID
+        stackingOrder = snapshot.cgWindows.map(\.windowID)
         if WindowMerge.hasDeferredScreenChange(windows, screens: snapshot.screens) {
             scheduleSettleRefresh()
         }

@@ -1,12 +1,12 @@
 /// The Dock settings WiBar applies once, the first time it starts: a hidden
-/// Dock that waits a second before sliding in, so it stays out of the bar's
+/// Dock that waits half a second before sliding in, so it stays out of the bar's
 /// way. Later changes, in WiBar's settings or System Settings, are kept.
 enum DockDefaults {
     /// The WiBar preference recording that the defaults were applied.
     static let appliedStorageKey = "dockDefaultsApplied"
 
     static let autoHide = true
-    static let revealDelay = DockRevealDelay.oneSecond
+    static let revealDelay = DockRevealDelay.halfSecond
 
     /// What to write to the Dock; a nil field is left as it is.
     struct Changes: Equatable {

@@ -14,11 +14,19 @@
 			remoteGlobalIDString = 85A04E2F30037DC100EF9071;
 			remoteInfo = WiBar;
 		};
+		85A04E7030037DC300EF9071 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 85A04E2830037DC100EF9071 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 85A04E2F30037DC100EF9071;
+			remoteInfo = WiBar;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		85A04E3030037DC100EF9071 /* WiBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WiBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		85A04E3D30037DC300EF9071 /* WiBarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WiBarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		85A04E7130037DC300EF9071 /* WiBarUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WiBarUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		85A04E6030037DC300EF9071 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Signing.xcconfig; path = Config/Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -31,6 +39,11 @@
 		85A04E4030037DC300EF9071 /* WiBarTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = WiBarTests;
+			sourceTree = "<group>";
+		};
+		85A04E7230037DC300EF9071 /* WiBarUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WiBarUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -50,6 +63,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		85A04E7430037DC300EF9071 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -58,6 +78,7 @@
 			children = (
 				85A04E3230037DC100EF9071 /* WiBar */,
 				85A04E4030037DC300EF9071 /* WiBarTests */,
+				85A04E7230037DC300EF9071 /* WiBarUITests */,
 				85A04E6030037DC300EF9071 /* Signing.xcconfig */,
 				85A04E3130037DC100EF9071 /* Products */,
 			);
@@ -68,6 +89,7 @@
 			children = (
 				85A04E3030037DC100EF9071 /* WiBar.app */,
 				85A04E3D30037DC300EF9071 /* WiBarTests.xctest */,
+				85A04E7130037DC300EF9071 /* WiBarUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -120,6 +142,29 @@
 			productReference = 85A04E3D30037DC300EF9071 /* WiBarTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		85A04E7630037DC300EF9071 /* WiBarUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 85A04E7A30037DC300EF9071 /* Build configuration list for PBXNativeTarget "WiBarUITests" */;
+			buildPhases = (
+				85A04E7330037DC300EF9071 /* Sources */,
+				85A04E7430037DC300EF9071 /* Frameworks */,
+				85A04E7530037DC300EF9071 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				85A04E7730037DC300EF9071 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				85A04E7230037DC300EF9071 /* WiBarUITests */,
+			);
+			name = WiBarUITests;
+			packageProductDependencies = (
+			);
+			productName = WiBarUITests;
+			productReference = 85A04E7130037DC300EF9071 /* WiBarUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -135,6 +180,10 @@
 					};
 					85A04E3C30037DC300EF9071 = {
 						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 85A04E2F30037DC100EF9071;
+					};
+					85A04E7630037DC300EF9071 = {
+						CreatedOnToolsVersion = 27.2;
 						TestTargetID = 85A04E2F30037DC100EF9071;
 					};
 				};
@@ -155,6 +204,7 @@
 			targets = (
 				85A04E2F30037DC100EF9071 /* WiBar */,
 				85A04E3C30037DC300EF9071 /* WiBarTests */,
+				85A04E7630037DC300EF9071 /* WiBarUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -168,6 +218,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		85A04E3B30037DC300EF9071 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		85A04E7530037DC300EF9071 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -191,6 +248,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		85A04E7330037DC300EF9071 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -198,6 +262,11 @@
 			isa = PBXTargetDependency;
 			target = 85A04E2F30037DC100EF9071 /* WiBar */;
 			targetProxy = 85A04E3E30037DC300EF9071 /* PBXContainerItemProxy */;
+		};
+		85A04E7730037DC300EF9071 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 85A04E2F30037DC100EF9071 /* WiBar */;
+			targetProxy = 85A04E7030037DC300EF9071 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -329,7 +398,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -341,7 +410,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.new-wave-software.WiBar";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -361,7 +430,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -373,7 +442,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.new-wave-software.WiBar";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -391,10 +460,10 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.new-wave-software.WiBarTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -411,10 +480,10 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.new-wave-software.WiBarTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -423,6 +492,46 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WiBar.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WiBar";
+			};
+			name = Release;
+		};
+		85A04E7830037DC300EF9071 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.new-wave-software.WiBarUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = WiBar;
+			};
+			name = Debug;
+		};
+		85A04E7930037DC300EF9071 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.new-wave-software.WiBarUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = WiBar;
 			};
 			name = Release;
 		};
@@ -452,6 +561,15 @@
 			buildConfigurations = (
 				85A04E5530037DC300EF9071 /* Debug */,
 				85A04E5630037DC300EF9071 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		85A04E7A30037DC300EF9071 /* Build configuration list for PBXNativeTarget "WiBarUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				85A04E7830037DC300EF9071 /* Debug */,
+				85A04E7930037DC300EF9071 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

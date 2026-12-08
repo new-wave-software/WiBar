@@ -17,23 +17,29 @@ struct StartMenuActionsSection: View {
         MenuRow(title: lang[.orderWindowsByApp], action: sortByApp) {
             Image(systemName: "square.grid.3x1.below.line.grid.1x2")
         }
+        .accessibilityIdentifier(AccessibilityID.StartMenu.orderByApp)
         MenuRow(title: lang[.hideWiBar], action: hideWiBar) {
             Image(systemName: "eye.slash")
         }
+        .accessibilityIdentifier(AccessibilityID.StartMenu.hideWiBar)
         MenuRow(title: lang[.toggleBarSize], action: toggleBarSize) {
             Image(systemName: "rectangle.compress.vertical")
         }
+        .accessibilityIdentifier(AccessibilityID.StartMenu.toggleBarSize)
         MenuRow(title: lang[.settings], action: openSettings) {
             Image(systemName: "gearshape")
         }
+        .accessibilityIdentifier(AccessibilityID.StartMenu.settings)
         MenuRow(title: lang[.feedback], action: sendFeedback) {
             Image(systemName: "bubble.left.and.text.bubble.right")
         }
+        .accessibilityIdentifier(AccessibilityID.StartMenu.feedback)
         MenuRow(title: lang[.quitWiBar], action: {
             NSApp.terminate(nil)
         }) {
             Image(systemName: "power")
         }
+        .accessibilityIdentifier(AccessibilityID.StartMenu.quit)
     }
 }
 

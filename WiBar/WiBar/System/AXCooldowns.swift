@@ -24,7 +24,8 @@ final class AXCooldowns {
     }
 
     /// Records the outcome of one AX request to `pid`. A timeout
-    /// (`.cannotComplete`) parks the app; any answer — success or an ordinary
+    /// (`.cannotComplete`) parks the app, briefly at first and for longer
+    /// while it keeps timing out; any answer — success or an ordinary
     /// error such as a missing attribute — proves it responsive again. Returns
     /// whether the request timed out, so callers can stop sending follow-ups
     /// that would each cost another full messaging timeout.
@@ -40,6 +41,19 @@ final class AXCooldowns {
         default:
             return false
         }
+    }
+
+    /// `pid` was just told to minimize or restore a window and answers
+    /// nothing until the animation ends: skip it meanwhile instead of
+    /// finding out through a timeout.
+    func noteAnimating(pid: pid_t) {
+        backoff.notePause(pid: pid, for: AXBackoff.animationPause, at: clock())
+    }
+
+    /// Seconds until an app announced with `noteAnimating` can answer again;
+    /// nil when it is not in such a pause.
+    func animationRemaining(pid: pid_t) -> TimeInterval? {
+        backoff.pauseRemaining(pid: pid, at: clock())
     }
 
     /// Forgets processes that are no longer running.

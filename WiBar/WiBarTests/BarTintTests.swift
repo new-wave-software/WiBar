@@ -27,11 +27,11 @@ struct BarTintTests {
         #expect(BarTint.flipsForeground(for: BarTint.range.upperBound))
     }
 
-    @Test func strokeStaysWeakerThanFillAcrossRange() {
+    @Test func strokeIsNeverWeakerThanFillAcrossRange() {
         for tint in [BarTint.range.lowerBound, BarTint.default, BarTint.range.upperBound] {
             let fill = BarTint.activeFillOpacity(for: tint)
             let stroke = BarTint.activeStrokeOpacity(for: tint)
-            #expect(stroke > 0 && stroke < fill)
+            #expect(stroke >= fill && stroke <= 1)
         }
     }
 }

@@ -3,6 +3,8 @@ import SwiftUI
 /// Small icon-only button toggling the start-menu popup panel.
 struct StartMenuButton: View {
     var toggle: () -> Void
+    /// Radius of the hover highlight; the bar passes its style's tab radius.
+    var cornerRadius: CGFloat = 6
 
     @CurrentLanguage private var lang
 
@@ -15,8 +17,9 @@ struct StartMenuButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .hoverHighlight()
+        .hoverHighlight(cornerRadius: cornerRadius)
         .barTooltip(L10n.string(.startMenuTooltip, lang))
+        .accessibilityIdentifier(AccessibilityID.startButton)
     }
 }
 
