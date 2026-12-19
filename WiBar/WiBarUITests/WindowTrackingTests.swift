@@ -48,6 +48,31 @@ final class WindowTrackingTests: E2ETestCase {
         XCTAssertEqual(WiBar.tabTitles(), ["Alpha", "Bravo"])
     }
 
+    func testWithoutGroupingNewWindowsGoToTheEnd() throws {
+        try WiBar.launch(defaults: ["alwaysOrderByApp": false])
+        let first = try launchFixture("A", windowsInOrder: ["Alpha 1"])
+        _ = try launchFixture("B", windowsInOrder: ["Bravo"])
+
+        first.open("Alpha 2")
+
+        XCTAssertTrue(WiBar.tab("Alpha 2").waitForExistence(timeout: E2E.timeout))
+        XCTAssertEqual(WiBar.tabTitles(), ["Alpha 1", "Bravo", "Alpha 2"])
+    }
+
+    func testGroupingByAppKeepsAnAppsWindowsTogether() throws {
+        // On unless turned off.
+        try WiBar.launch()
+        let first = try launchFixture("A", windowsInOrder: ["Alpha 1"])
+        _ = try launchFixture("B", windowsInOrder: ["Bravo"])
+
+        first.open("Alpha 2")
+
+        XCTAssertTrue(WiBar.tab("Alpha 2").waitForExistence(timeout: E2E.timeout))
+        expectSoon("New window did not join its app's group: \(WiBar.tabTitles())") {
+            WiBar.tabTitles() == ["Alpha 1", "Alpha 2", "Bravo"]
+        }
+    }
+
     func testMinimizedWindowStaysOnTheBarMarkedMinimized() throws {
         try WiBar.launch()
         let fixture = try launchFixture("A", windowsInOrder: ["Alpha", "Beta"])
@@ -57,6 +82,39 @@ final class WindowTrackingTests: E2ETestCase {
         expectSoon("Tab was not marked minimized") { WiBar.showsMinimized("Alpha") }
         XCTAssertFalse(WiBar.showsMinimized("Beta"))
         XCTAssertEqual(WiBar.tabTitles(), ["Alpha", "Beta"])
+    }
+
+    func testYellowButtonKeepsAnUnlistedMinimizedWindowRestorable() throws {
+        try WiBar.launch()
+        let fixture = try launchFixture("A", windowsInOrder: ["Alpha", "Beta"])
+        XCTAssertTrue(fixture.send("omitMinimized"))
+        let app = XCUIApplication(bundleIdentifier: fixture.bundleID)
+        app.windows["Beta"].buttons[XCUIIdentifierMinimizeWindow].click()
+        XCTAssertTrue(fixture.wait { $0.window("Beta")?.minimized == true })
+
+        // Wait for a successful AX read of this app after the animation.
+        // During a timeout WiBar keeps the old tabs anyway.
+        fixture.retitle("Alpha", to: "Renamed")
+        XCTAssertTrue(WiBar.tab("Renamed").waitForExistence(timeout: E2E.timeout))
+        XCTAssertEqual(WiBar.tabTitles(), ["Renamed", "Beta"])
+        XCTAssertTrue(WiBar.showsMinimized("Beta"))
+        clickToRestore("Beta", of: fixture)
+        XCTAssertEqual(WiBar.tabTitles(), ["Renamed", "Beta"])
+    }
+
+    func testLastUnlistedMinimizedWindowUpdatesUntilClosed() throws {
+        try WiBar.launch()
+        let fixture = try launchFixture("A", windowsInOrder: ["Alpha"])
+        XCTAssertTrue(fixture.send("omitMinimized"))
+        fixture.minimize("Alpha")
+        XCTAssertTrue(fixture.wait { $0.window("Alpha")?.minimized == true })
+
+        // AXWindows is now empty. The individual window still answers.
+        fixture.retitle("Alpha", to: "Renamed")
+        XCTAssertTrue(WiBar.tab("Renamed").waitForExistence(timeout: E2E.timeout))
+        XCTAssertTrue(WiBar.showsMinimized("Renamed"))
+        fixture.close("Renamed")
+        expectSoon("Closed window's tab stayed on the bar") { WiBar.tabs.count == 0 }
     }
 
     func testFocusedWindowIsHighlighted() throws {

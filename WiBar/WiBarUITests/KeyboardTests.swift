@@ -38,6 +38,22 @@ final class KeyboardTests: E2ETestCase {
                       "⌘Tab did not bring the previous window's app forward")
     }
 
+    func testSwitcherTurnedOffLeavesCommandTabToTheSystem() throws {
+        try WiBar.launch(defaults: ["switcherEnabled": false])
+        let fixture = try launchFixture("A", windowsInOrder: ["Alpha", "Beta"])
+        fixture.bringToFront("Alpha")
+        fixture.bringToFront("Beta")
+        expectSoon("Beta never showed as focused") { WiBar.showsFocused("Beta") }
+
+        press(.tab, .command, in: fixture)
+
+        // The system's ⌘Tab switches apps, never between one app's windows:
+        // the fixture loses the front to Finder instead of showing Alpha.
+        XCTAssertTrue(fixture.wait { !$0.active }, "⌘Tab did not reach the system's app switcher")
+        XCTAssertNotEqual(fixture.window("Alpha")?.key, true,
+                          "WiBar still switched windows with its switcher turned off")
+    }
+
     func testTilingShortcutsCycleThroughHalvesLikeWindows() throws {
         try WiBar.launch()
         let fixture = try FixtureApp.launch("A", windows: ["Alpha"])

@@ -48,6 +48,34 @@ A fresh clone builds ad-hoc signed with no setup. See the README for signing
 with your own team and for why the Accessibility grant is revoked after each
 ad-hoc rebuild.
 
+### End-to-end tests
+
+`WiBarUITests/` drives the real app — clicks tabs, opens menus, presses the
+shortcuts — and checks what happens to real windows. Because those tests take
+over the keyboard and mouse and need an Accessibility grant that survives
+rebuilds, they run in a throwaway macOS VM, never on your Mac. You need
+[Tart](https://tart.run) (`brew install openai/tools/tart`) and about 80 GB of
+disk.
+
+```bash
+# Once, and again after updating Xcode (add --force): build the VM image.
+# Downloads a ~30 GB macOS image the first time and copies your Xcode into it.
+./scripts/e2e-image.sh
+
+# Build, run every test in a fresh clone of the image, delete the clone
+./scripts/e2e.sh
+
+# One suite or one test; --gui shows the VM's screen while it runs
+./scripts/e2e.sh ClickBehaviorTests
+./scripts/e2e.sh --gui TabMenuTests/testMenuClosesTheWindow
+```
+
+Results, including a screenshot of every failure, are in
+`build/e2e/results/result.xcresult`. The tests point WiBar at small fixture
+apps (`E2E/WindowFixture`) whose windows they control, and find WiBar's
+controls by the identifiers in `WiBar/Model/AccessibilityID.swift`. `CLAUDE.md`
+describes how the pieces fit and the rules a new test has to follow.
+
 ## How the code is organized
 
 Data flows one way:
@@ -69,7 +97,9 @@ When you add behavior, put the decision in `Model/` with tests and keep the
   which would need Screen Recording.
 - **No network calls.** No analytics, crash reporting or update checks.
 - **One private API.** `_AXUIElementGetWindow`, declared once in
-  `AXHelpers.swift`. Don't add others.
+  `AXHelpers.swift`. Don't add others. (The end-to-end tests' virtual second
+  display uses another, but it lives in `E2E/` and is never built into the
+  app.)
 - **Accessibility calls go through `AXHelpers.swift`.** AX is synchronous IPC on
   the main thread; the helpers put a messaging timeout on every element. Don't
   call `AXUIElementCreate*`, `Copy*`, `Set*` or `PerformAction` anywhere else.
@@ -81,9 +111,9 @@ When you add behavior, put the decision in `Model/` with tests and keep the
 - **Strings go in `L10n.swift`**, in both English and Japanese. A key without
   both translations doesn't compile.
 - **Don't edit `project.pbxproj` to add files.** The project uses
-  filesystem-synchronized groups, so a file created under `WiBar/` or
-  `WiBarTests/` joins its target automatically. Edit the project file only for
-  build settings.
+  filesystem-synchronized groups, so a file created under `WiBar/`,
+  `WiBarTests/` or `WiBarUITests/` joins its target automatically. Edit the
+  project file only for build settings.
 
 ## License
 

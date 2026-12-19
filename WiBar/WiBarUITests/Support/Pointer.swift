@@ -19,6 +19,12 @@ enum Pointer {
         if let point = coordinate(at: center(of: element)) { point.rightClick() } else { element.rightClick() }
     }
 
+    /// Two clicks in quick succession, as an impatient or habitual
+    /// double-click on a tab is.
+    static func doubleClick(_ element: XCUIElement) {
+        if let point = coordinate(at: center(of: element)) { point.doubleClick() } else { element.doubleClick() }
+    }
+
     private static func center(of element: XCUIElement) -> CGPoint {
         let frame = element.frame
         return CGPoint(x: frame.midX, y: frame.midY)
@@ -29,7 +35,8 @@ enum Pointer {
     /// tests know is frontmost.
     private static func coordinate(at point: CGPoint) -> XCUICoordinate? {
         let candidates = FixtureApp.ids.map(FixtureApp.bundleID) + ["com.apple.finder"]
-        for bundleID in candidates {
+        // Asking XCUITest about an app that is not running raises an exception.
+        for bundleID in candidates where !E2E.running(bundleID).isEmpty {
             let app = XCUIApplication(bundleIdentifier: bundleID)
             guard app.state == .runningForeground else { continue }
             let menuBar = app.menuBars.firstMatch

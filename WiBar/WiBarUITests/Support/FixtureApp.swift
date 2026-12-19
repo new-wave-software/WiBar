@@ -14,6 +14,10 @@ final class FixtureApp {
 
     struct Window: Decodable {
         var title: String
+        /// The system-wide window number (a `CGWindowID`).
+        var number: Int
+        /// How many times the window has gone into the Dock.
+        var timesMinimized: Int
         var frame: Box
         var minimized: Bool
         var key: Bool
@@ -65,7 +69,12 @@ final class FixtureApp {
     }
 
     /// Adopts a fixture that something else started (WiBar launching a pin).
-    static func attach(_ id: String) -> FixtureApp { FixtureApp(id: id) }
+    static func attach(_ id: String) -> FixtureApp {
+        let fixture = FixtureApp(id: id)
+        // Carry on after whatever commands it has already been sent.
+        fixture.seq = (fixture.state?.seq ?? 0) + 1000
+        return fixture
+    }
 
     static func killAll() {
         ids.forEach { E2E.kill(bundleID($0)) }
@@ -109,6 +118,20 @@ final class FixtureApp {
     func minimize(_ title: String) { send("minimize", ["title": title]) }
     func restore(_ title: String) { send("restore", ["title": title]) }
     func bringToFront(_ title: String) { send("front", ["title": title]) }
+    /// Hides the whole app, as ⌘H does.
+    func hide() { send("hide") }
+
+    /// Whether `title` has the keyboard focus right now: it is the key window
+    /// of the active app.
+    func hasFocus(_ title: String) -> Bool {
+        guard let state else { return false }
+        return state.active && state.window(title)?.key == true
+    }
+
+    /// Moves and resizes a window; Cocoa screen coordinates (bottom-left origin).
+    func setFrame(_ title: String, x: Double, y: Double, width: Double, height: Double) {
+        send("frame", ["title": title, "frame": "\(x),\(y),\(width),\(height)"])
+    }
 
     /// Blocks the fixture's main thread: it answers nothing, Accessibility
     /// requests included, for that long.

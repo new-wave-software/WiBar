@@ -11,14 +11,20 @@ enum WindowActions {
 
     /// Where `minimize` looks up what lies under a window; set at startup.
     static weak var tracker: WindowTracker?
+    static weak var source: SystemWindowSource?
 
-    /// The AX element for a tracked window; nil when the app is parked, does
-    /// not answer, or no longer lists the window.
+    /// A minimized window may still be reachable through its original
+    /// element even when the app no longer lists it in AXWindows.
     private static func axWindow(for window: TrackedWindow) -> AXUIElement? {
         guard cooldowns.allows(pid: window.pid) else { return nil }
         let result = AXUIElement.application(pid: window.pid).windowElementsResult()
-        cooldowns.note(result.error, pid: window.pid)
-        return result.value?.first { $0.windowID == window.id }
+        guard !cooldowns.note(result.error, pid: window.pid) else { return nil }
+        var reader = AXReader()
+        if let match = result.value?.first(where: { reader.windowID(of: $0) == window.id }) {
+            return match
+        }
+        guard !cooldowns.note(reader.outcome, pid: window.pid), window.isMinimized else { return nil }
+        return source?.cachedElement(for: window)
     }
 
     /// Reports one request's outcome; true when the app timed out, in which
@@ -76,22 +82,40 @@ enum WindowActions {
                                 _ action: @escaping @MainActor () -> Void) {
         deferredClick?.cancel()
         deferredClick = nil
-        guard let wait = windows.compactMap({ cooldowns.animationRemaining(pid: $0.pid) }).max() else {
+        let pids = Set(windows.map(\.pid))
+        let handOff = pendingMinimize.flatMap { $0.pids.isDisjoint(with: pids) ? nil : $0.task }
+        guard handOff != nil || animationRemaining(in: pids) != nil else {
             action()
             return
         }
         deferredClick = Task { @MainActor in
-            // A beat longer than the pause: the restored window is made main
-            // when the pause ends, and the click must see that.
-            try? await Task.sleep(for: .seconds(wait) + deferredClickSettle)
+            // A minimize that is still handing the focus over has not sent
+            // its windows away yet: a click acting now would find them on
+            // screen and focus one, only for it to be minimized a moment
+            // later. Wait for the minimize to start, then for its animation.
+            await handOff?.value
+            if let wait = animationRemaining(in: pids) {
+                // A beat longer than the pause: the restored window is made
+                // main when the pause ends, and the click must see that.
+                try? await Task.sleep(for: .seconds(wait) + deferredClickSettle)
+            }
             guard !Task.isCancelled else { return }
             deferredClick = nil
             action()
         }
     }
 
+    private static func animationRemaining(in pids: Set<pid_t>) -> TimeInterval? {
+        pids.compactMap { cooldowns.animationRemaining(pid: $0) }.max()
+    }
+
     private static var deferredClick: Task<Void, Never>?
     private static let deferredClickSettle = Duration.milliseconds(50)
+
+    /// The minimize that is between handing the focus over and sending its
+    /// windows away (see `minimize`), with the apps those windows belong to.
+    private static var pendingMinimize: (id: Int, pids: Set<pid_t>, task: Task<Void, Never>)?
+    private static var minimizeCount = 0
 
     static func focus(_ window: TrackedWindow) {
         guard let ax = axWindow(for: window),
@@ -147,8 +171,18 @@ enum WindowActions {
                 // So the app is left alone for the animation and the window
                 // is made main once it is over. The restore itself already
                 // puts the window in front.
-                activateApp(window)
-                animationStarted(in: [window.pid]) { settleRestored(window) }
+                let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+                switch RestoreActivation.timing(restoring: window, frontPID: front,
+                                                windows: tracker?.windows ?? []) {
+                case .now:
+                    activateApp(window)
+                    animationStarted(in: [window.pid]) { settleRestored(window) }
+                case .afterAnimation:
+                    // Activated now, a background app would bring its
+                    // current main window forward too — another one, over
+                    // what the user was looking at.
+                    animationStarted(in: [window.pid]) { focusRestored(window, ifFrontIsStill: front) }
+                }
                 return
             }
         }
@@ -172,6 +206,19 @@ enum WindowActions {
         let main: AXResult<Bool> = ax.read(kAXMainAttribute)
         if timedOut(main.error, window) || main.value == true { return }
         timedOut(ax.set(kAXMainAttribute, to: kCFBooleanTrue), window)
+    }
+
+    /// After the restore animation of a background app's window: focuses it
+    /// the way a click on a window on screen does, main window first and
+    /// the app after — unless the user has gone on to yet another app.
+    private static func focusRestored(_ window: TrackedWindow, ifFrontIsStill front: pid_t?) {
+        let frontNow = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        guard frontNow == front || frontNow == window.pid else { return }
+        guard let ax = axWindow(for: window) else {
+            activateApp(window)
+            return
+        }
+        focus(ax, window, minimized: false)
     }
 
     /// The apps in `pids` were just told to minimize or restore a window.
@@ -224,10 +271,16 @@ enum WindowActions {
             return
         }
         focus(successor)
-        Task { @MainActor [windows] in
+        minimizeCount += 1
+        let id = minimizeCount
+        let task = Task { @MainActor [windows] in
             await waitUntilInactive(pid: leaving.pid)
             setMinimized(windows)
+            if pendingMinimize?.id == id { pendingMinimize = nil }
         }
+        // Clicks on these apps' tabs wait for the windows to go
+        // (`afterAnimations`) rather than act on a window that is about to.
+        pendingMinimize = (id, Set(windows.map(\.pid)), task)
     }
 
     /// Every window is looked up before the first one is told to go: an app

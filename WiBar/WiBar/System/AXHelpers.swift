@@ -156,7 +156,8 @@ extension AXUIElement {
     func readWindowID() -> AXResult<UInt32> {
         var id: CGWindowID = 0
         let error = _AXUIElementGetWindow(self, &id)
-        return error == .success ? .success(id) : .failure(error)
+        guard error == .success else { return .failure(error) }
+        return id == kCGNullWindowID ? .failure(.noValue) : .success(id)
     }
 
     var windowID: UInt32? { readWindowID().value }

@@ -117,5 +117,10 @@ build_and_stage() {
 PLIST
     codesign --force --sign - "$app" 2>/dev/null
   done
+  # The stand-in for a second monitor (see E2E/VirtualDisplay/main.m).
+  xcrun clang -fobjc-arc -target arm64-apple-macos26.2 -framework Foundation -framework CoreGraphics \
+    "$E2E_DIR/VirtualDisplay/main.m" -o "$STAGE/Debug/VirtualDisplay"
+  codesign --force --sign - "$STAGE/Debug/VirtualDisplay" 2>/dev/null
+
   cp "$E2E_DIR"/guest-*.sh "$E2E_DIR/runner.entitlements" "$STAGE/"
 }

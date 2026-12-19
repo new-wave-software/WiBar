@@ -21,6 +21,8 @@ enum WiBar {
         static let menuPin = "tabmenu.pin"
         static let menuUnpin = "tabmenu.unpin"
         static let menuQuitApp = "tabmenu.quit"
+        static let menuMoveToDisplay = "tabmenu.display"
+        static let startOrderByApp = "start.orderByApp"
         static let startSettings = "start.settings"
         static let startQuit = "start.quit"
         static let permissionButton = "permission.openSettings"
@@ -50,11 +52,11 @@ enum WiBar {
     /// Starts WiBar from a clean slate with `defaults` on top of the base
     /// preferences, through LaunchServices — never as a child of the test
     /// runner, which would lend it the runner's privileges.
-    static func launch(defaults: [String: Any] = [:], base: [String: Any] = baseDefaults,
+    static func launch(defaults: [String: Any] = [:], base: [String: Any]? = nil,
                        file: StaticString = #filePath, line: UInt = #line) throws {
         let root = try E2E.requireVM()
         terminate()
-        resetDefaults(base.merging(defaults) { _, new in new })
+        resetDefaults((base ?? baseDefaults).merging(defaults) { _, new in new })
         E2E.open(root.appendingPathComponent("WiBar.app"), background: true)
         XCTAssertTrue(E2E.wait { isRunning }, "WiBar did not start", file: file, line: line)
     }
@@ -110,6 +112,17 @@ enum WiBar {
     static func showsMinimized(_ title: String) -> Bool {
         tab(title).identifier.contains(".minimized")
     }
+
+    /// Titles of the tabs the bars draw as focused; never more than one
+    /// when the bars are right.
+    static func focusedTabTitles() -> [String] {
+        tabs.matching(NSPredicate(format: "identifier CONTAINS %@", ".focused"))
+            .allElementsBoundByIndex.map(\.label)
+    }
+
+    /// The x position of a window's tab, in screen points from the main
+    /// display's left edge — which tells the bars of two displays apart.
+    static func tabX(_ title: String) -> CGFloat { tab(title).frame.midX }
 
     static func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch

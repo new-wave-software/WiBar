@@ -26,6 +26,8 @@ enum AccessibilityID {
         static let pin = "tabmenu.pin"
         static let unpin = "tabmenu.unpin"
         static let quitApp = "tabmenu.quit"
+        /// The "move to display" chips, one per other display.
+        static let moveToDisplay = "tabmenu.display"
     }
 
     /// Rows of the Start menu's "WiBar actions" section.

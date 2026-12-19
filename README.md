@@ -97,8 +97,11 @@ xcodebuild -project WiBar.xcodeproj -scheme WiBar -configuration Debug build
 # Unit tests
 xcodebuild test -project WiBar.xcodeproj -scheme WiBar -destination 'platform=macOS' -only-testing:WiBarTests
 
-# Release build packaged as a DMG -> dist/WiBar-<version>.dmg
-./scripts/make-dmg.sh
+# End-to-end tests in a throwaway macOS VM (see CONTRIBUTING.md)
+./scripts/e2e.sh
+
+# Release build packaged as a DMG for your own Mac -> dist/WiBar-<version>-dev.dmg
+./scripts/make-dmg.sh --dev
 ```
 
 A fresh clone builds as is, ad-hoc signed. To sign with your own Apple
@@ -108,7 +111,9 @@ Development team, create `WiBar/Config/Local.xcconfig` (it's git-ignored):
 DEVELOPMENT_TEAM = YOUR_TEAM_ID
 ```
 
-For a Developer ID-signed, notarized DMG:
+Without `--dev` the script makes a release, `dist/WiBar-<version>.dmg`, which
+is always signed with a Developer ID and notarized. It checks both settings
+before building and stops if either is missing or is not the real thing:
 
 ```bash
 SIGN_ID="Developer ID Application: Your Name (TEAMID)" \
@@ -136,7 +141,9 @@ WiBar/
   WiBar/System/   Accessibility and CoreGraphics window access, event monitoring, keyboard event tap, window actions
   WiBar/UI/       Bar panels, Start menu, window switcher, Settings, permission window (SwiftUI + AppKit)
   WiBarTests/     Unit tests (Swift Testing)
-  scripts/        DMG packaging and icon generation
+  WiBarUITests/   End-to-end tests (XCUITest), run in a VM by scripts/e2e.sh
+  E2E/            What those tests need: fixture app, virtual display, VM scripts
+  scripts/        DMG packaging, icon generation, end-to-end test runner
 site/             Website (GitHub Pages), with HTML mockups of the app
   tools/          capture.mjs renders the mockups to the PNGs and GIF in assets/screens/
 ```

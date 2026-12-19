@@ -26,8 +26,17 @@ final class SystemWindowSource: WindowSource {
 
     private let cooldowns: AXCooldowns
 
+    /// An app can omit minimized windows from AXWindows even though their
+    /// individual AX elements still work. Keep the last elements per process
+    /// so we can check those windows directly and restore them from the bar.
+    private var elements: [pid_t: [UInt32: AXUIElement]] = [:]
+
     init(cooldowns: AXCooldowns) {
         self.cooldowns = cooldowns
+    }
+
+    func cachedElement(for window: TrackedWindow) -> AXUIElement? {
+        elements[window.pid]?[window.id]
     }
 
     func snapshot() -> WindowSnapshot {
@@ -41,7 +50,9 @@ final class SystemWindowSource: WindowSource {
 
         let regularApps = NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy == .regular }
-        cooldowns.prune(livePIDs: Set(regularApps.map(\.processIdentifier)))
+        let livePIDs = Set(regularApps.map(\.processIdentifier))
+        cooldowns.prune(livePIDs: livePIDs)
+        elements = elements.filter { livePIDs.contains($0.key) }
         var apps: [pid_t: AppInfo] = [:]
         for app in regularApps {
             apps[app.processIdentifier] = AppInfo(bundleID: app.bundleIdentifier,
@@ -66,6 +77,7 @@ final class SystemWindowSource: WindowSource {
                 layer: layer))
         }
         let pidsWithCGWindows = Set(cgWindows.map(\.pid))
+        let onScreen = Set(cgWindows.map(\.windowID))
 
         var axWindows: [AXWindowInfo] = []
         var windowlessPIDs: Set<pid_t> = []
@@ -80,35 +92,56 @@ final class SystemWindowSource: WindowSource {
             }
             let appElement = AXUIElement.application(pid: pid)
 
-            // A timeout parks the pid. Any other failure (no AX tree at all)
-            // simply yields no data, and the app stays out of
-            // `windowlessPIDs` either way.
             let windowsResult = appElement.windowElementsResult()
-            if cooldowns.note(windowsResult.error, pid: pid) { staleAXPIDs.insert(pid) }
-            guard let windows = windowsResult.value else { continue }
-            // Only a successful, empty read proves an app owns no windows —
-            // the one thing "Close all" is allowed to act on.
-            if windows.isEmpty, !pidsWithCGWindows.contains(pid) {
-                windowlessPIDs.insert(pid)
+            if cooldowns.note(windowsResult.error, pid: pid) {
+                staleAXPIDs.insert(pid)
+                continue
             }
 
+            let windows = windowsResult.value ?? []
+            let previous = elements[pid] ?? [:]
+            var current: [UInt32: AXUIElement] = [:]
             var reader = AXReader()
-            let focused: AXUIElement? = (pid == frontPID)
+            let focused: AXUIElement? = (pid == frontPID && !windows.isEmpty)
                 ? reader.value(kAXFocusedWindowAttribute, of: appElement) : nil
             for window in windows {
-                // An app that stops answering part-way is parked with whatever
-                // it already gave us; its remaining windows stay CG-only.
-                guard let info = windowInfo(of: window, pid: pid, primaryHeight: primaryHeight,
+                guard var info = windowInfo(of: window, pid: pid, primaryHeight: primaryHeight,
                                             reader: &reader) else { break }
+                // The CG number can be unreadable once the window is in the Dock.
+                if info.windowID == nil {
+                    info.windowID = previous.first { CFEqual($0.value, window) }?.key
+                }
+                if let id = info.windowID { current[id] = window }
                 axWindows.append(info)
                 if let focused, CFEqual(focused, window), let id = info.windowID {
                     focusedWindowID = id
                 }
             }
+            // Only a positive, live AXMinimized read can rescue a missing
+            // window. Closed windows and windows on other Spaces drop out.
+            for (id, window) in previous where current[id] == nil {
+                guard !reader.timedOut else { break }
+                // AXWindows can lose the window before the animation ends.
+                // Keep its handle while CG still supplies the tab.
+                if onScreen.contains(id) { current[id] = window }
+                guard reader.value(kAXMinimizedAttribute, of: window) == true,
+                      var info = windowInfo(of: window, pid: pid, primaryHeight: primaryHeight,
+                                            reader: &reader, minimized: true),
+                      info.windowID == nil || info.windowID == id else { continue }
+                info.windowID = id
+                current[id] = window
+                axWindows.append(info)
+            }
             if reader.timedOut {
                 cooldowns.note(.cannotComplete, pid: pid)
                 staleAXPIDs.insert(pid)
+                current.merge(previous) { fresh, _ in fresh }
+            } else if windowsResult.value?.isEmpty == true, current.isEmpty,
+                      !pidsWithCGWindows.contains(pid) {
+                // "Close all" must never target an app with a minimized window.
+                windowlessPIDs.insert(pid)
             }
+            elements[pid] = current
         }
 
         return WindowSnapshot(cgWindows: cgWindows, axWindows: axWindows, screens: screens,
@@ -119,7 +152,7 @@ final class SystemWindowSource: WindowSource {
 
     /// One window's AX data, or nil once its app has stopped answering.
     private func windowInfo(of window: AXUIElement, pid: pid_t, primaryHeight: CGFloat,
-                            reader: inout AXReader) -> AXWindowInfo? {
+                            reader: inout AXReader, minimized: Bool? = nil) -> AXWindowInfo? {
         // A failed position/size read yields .null rather than a frame
         // fabricated at the origin, which would pin the window to the
         // primary display.
@@ -134,7 +167,7 @@ final class SystemWindowSource: WindowSource {
             pid: pid,
             title: reader.value(kAXTitleAttribute, of: window) ?? "",
             frame: frame,
-            isMinimized: reader.value(kAXMinimizedAttribute, of: window) ?? false,
+            isMinimized: minimized ?? reader.value(kAXMinimizedAttribute, of: window) ?? false,
             subrole: reader.value(kAXSubroleAttribute, of: window),
             isFullScreen: reader.value(Self.fullScreenAttribute, of: window) ?? false)
         return reader.timedOut ? nil : info

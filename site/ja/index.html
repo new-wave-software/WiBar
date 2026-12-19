@@ -175,8 +175,8 @@
           <li>ソースを取得します。Xcode プロジェクトは <code>WiBar/</code> ディレクトリにあります：
             <pre><code>git clone https://github.com/new-wave-software/WiBar.git
 cd WiBar/WiBar</code></pre></li>
-          <li>リリースビルドを作成して DMG にまとめます。<code>dist/WiBar-&lt;version&gt;.dmg</code> に出力されます：
-            <pre><code>./scripts/make-dmg.sh</code></pre></li>
+          <li>リリースビルドを作成して DMG にまとめます。<code>dist/WiBar-&lt;version&gt;-dev.dmg</code> に出力されます：
+            <pre><code>./scripts/make-dmg.sh --dev</code></pre></li>
           <li>DMG を開いて WiBar を「アプリケーション」にドラッグし、システム設定 → プライバシーとセキュリティ → アクセシビリティで WiBar をオンにします。</li>
         </ol>
         <p class="fine">クローンしたままの状態で、アドホック署名でビルドできます。アドホック署名のビルドは毎回署名が変わるため、ビルドし直すたびに macOS がアクセシビリティのアクセスを取り消し、WiBar をもう一度オンにする必要があります。これを避けるには、ご自身の Apple Development チームで署名します。<code>WiBar/Config/Local.xcconfig</code> を作成し、<code>DEVELOPMENT_TEAM = YOUR_TEAM_ID</code> と記述してください。詳しくは

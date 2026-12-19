@@ -82,7 +82,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func start() {
         DockPreferences.applyDefaultsOnce()
-        let tracker = WindowTracker(source: SystemWindowSource(cooldowns: .shared))
+        let source = SystemWindowSource(cooldowns: .shared)
+        let tracker = WindowTracker(source: source)
         tracker.groupsByApp = lastGroupsByApp
         let barController = BarController(tracker: tracker)
         let monitor = WindowEventMonitor(
@@ -99,6 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             })
         self.tracker = tracker
         WindowActions.tracker = tracker
+        WindowActions.source = source
         WindowActions.refreshBars = { [weak self] in self?.refreshAndEnforce() }
         self.barController = barController
         self.monitor = monitor

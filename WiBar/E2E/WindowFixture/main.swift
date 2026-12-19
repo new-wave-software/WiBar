@@ -32,6 +32,18 @@ func rect(_ text: String?) -> NSRect? {
     return NSRect(x: x, y: y, width: width, height: height)
 }
 
+/// Simulate an app that stops listing a window in AXWindows while it is
+/// in the Dock. The window itself still answers Accessibility requests.
+final class FixtureApplication: NSApplication {
+    var omitMinimized = false
+
+    override func accessibilityWindows() -> [Any]? {
+        let listed = super.accessibilityWindows()
+        guard omitMinimized else { return listed }
+        return listed?.filter { ($0 as? NSWindow)?.isMiniaturized != true }
+    }
+}
+
 final class Fixture: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let id = argument("--id") ?? "A"
     var windows: [NSWindow] = []
@@ -39,6 +51,9 @@ final class Fixture: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// waits for its own number to show up here.
     var lastSeq = 0
     var stateTimer: Timer?
+    /// How many times each window has gone into the Dock, by window number:
+    /// tells a window that was minimized and restored from one that never moved.
+    var timesMinimized: [Int: Int] = [:]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
@@ -62,6 +77,8 @@ final class Fixture: NSObject, NSApplicationDelegate, NSWindowDelegate {
                      NSApplication.didResignActiveNotification] {
             center.addObserver(self, selector: #selector(changed), name: name, object: nil)
         }
+        center.addObserver(self, selector: #selector(minimized(_:)),
+                           name: NSWindow.didMiniaturizeNotification, object: nil)
         let timer = Timer(timeInterval: 0.2, repeats: true) { [weak self] _ in self?.writeState() }
         RunLoop.main.add(timer, forMode: .common)
         stateTimer = timer
@@ -120,6 +137,7 @@ final class Fixture: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case "close": target?.close()
         case "retitle": target?.title = field("to") ?? ""
         case "minimize": target?.miniaturize(nil)
+        case "omitMinimized": (NSApp as? FixtureApplication)?.omitMinimized = true
         case "restore": target?.deminiaturize(nil)
         case "frame":
             if let frame = rect(field("frame")) { target?.setFrame(frame, display: true) }
@@ -149,6 +167,11 @@ final class Fixture: NSObject, NSApplicationDelegate, NSWindowDelegate {
         DispatchQueue.main.async { self.writeState() }
     }
 
+    @objc func minimized(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow else { return }
+        timesMinimized[window.windowNumber, default: 0] += 1
+    }
+
     func writeState() {
         func box(_ rect: NSRect) -> [String: Double] {
             ["x": rect.minX, "y": rect.minY, "width": rect.width, "height": rect.height]
@@ -166,6 +189,10 @@ final class Fixture: NSObject, NSApplicationDelegate, NSWindowDelegate {
             "windows": windows.map { window in
                 [
                     "title": window.title,
+                    // The system-wide window number, which is what the
+                    // on-screen window list (front to back) is made of.
+                    "number": window.windowNumber,
+                    "timesMinimized": timesMinimized[window.windowNumber] ?? 0,
                     "frame": box(window.frame),
                     "minimized": window.isMiniaturized,
                     "key": window.isKeyWindow,
@@ -181,7 +208,7 @@ final class Fixture: NSObject, NSApplicationDelegate, NSWindowDelegate {
 }
 
 let fixture = Fixture()
-let app = NSApplication.shared
+let app = FixtureApplication.shared
 app.delegate = fixture
 app.setActivationPolicy(.regular)
 // A regular app without a main menu cannot be quit with ⌘Q and looks broken

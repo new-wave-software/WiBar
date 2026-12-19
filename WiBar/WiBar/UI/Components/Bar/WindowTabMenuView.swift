@@ -91,6 +91,7 @@ struct WindowTabMenuView: View {
                     }
                     .buttonStyle(TabMenuChipStyle())
                     .barTooltip(screen.localizedName)
+                    .accessibilityIdentifier(AccessibilityID.TabMenu.moveToDisplay)
                 }
             }
             .padding(.horizontal, 8)

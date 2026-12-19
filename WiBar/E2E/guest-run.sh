@@ -18,7 +18,12 @@ mkdir -p "$WORK"
 ditto "$SHARE/Debug" "$WORK/Debug"
 cp "$SHARE/WiBarE2E.xctestrun" "$WORK/"
 
-# WiBar gets the image's own certificate. The Accessibility grant made when
+# Keep one copy of the build as it came — signed ad hoc, so not covered by
+# the image's Accessibility grant — for the tests of the first-run
+# permission window.
+ditto "$WORK/Debug/WiBar.app" "$WORK/Debug/WiBar-untrusted.app"
+
+# The copy under test gets the image's own certificate. The grant made when
 # the image was built is tied to that certificate, not to one build, so it
 # holds for every build signed here.
 #

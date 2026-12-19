@@ -1,18 +1,25 @@
 #!/bin/bash
 # Builds WiBar in Release and packages it as a drag-to-Applications DMG.
 #
-# Usage (from the repo root, WiBar/):
-#   ./scripts/make-dmg.sh                 # build + package -> dist/WiBar-<version>.dmg
+# Usage (from the Xcode project directory, WiBar/):
+#   ./scripts/make-dmg.sh                 # release -> dist/WiBar-<version>.dmg
+#   ./scripts/make-dmg.sh --dev           # local use only -> dist/WiBar-<version>-dev.dmg
 #   ./scripts/make-dmg.sh --skip-build    # package the app already in dist/WiBar.app
 #   APP=/path/to/WiBar.app ./scripts/make-dmg.sh --skip-build
 #
-# Optional signing / notarization (unset => ad-hoc signed, see note at the end):
-#   SIGN_ID="Developer ID Application: Your Name (TEAMID)" \
-#   NOTARY_PROFILE=my-keychain-profile \
-#   ./scripts/make-dmg.sh
-#
-# Both can also live in the git-ignored Config/Local.env (plain SIGN_ID=… and
+# A release is signed with a Developer ID and notarized, or it is not made at
+# all. It needs both of:
+#   SIGN_ID          a "Developer ID Application" identity (name or SHA-1 hash)
+#   NOTARY_PROFILE   a notarytool keychain profile
+#                    (xcrun notarytool store-credentials <profile>)
+# Both are checked before anything is built, and dist/WiBar-<version>.dmg
+# appears only after Apple has accepted the image and the ticket is stapled.
+# They can live in the git-ignored Config/Local.env (plain SIGN_ID=… and
 # NOTARY_PROFILE=… lines); the environment overrides that file.
+#
+# --dev needs neither and ignores both: the app stays as Xcode signed it (ad
+# hoc on a fresh clone) and nothing is notarized, so Gatekeeper blocks the
+# result on other Macs. The "-dev" in its name keeps it apart from a release.
 
 set -euo pipefail
 
@@ -39,7 +46,48 @@ if [[ -f "$LOCAL_ENV" ]]; then
 fi
 
 SKIP_BUILD=0
-[[ "${1:-}" == "--skip-build" ]] && SKIP_BUILD=1
+DEV=0
+for arg in "$@"; do
+  case "$arg" in
+    --skip-build) SKIP_BUILD=1 ;;
+    --dev)        DEV=1 ;;
+    *) echo "error: unknown option: $arg (expected --dev, --skip-build)" >&2; exit 2 ;;
+  esac
+done
+
+die() { echo "error: $*" >&2; exit 1; }
+
+# What "signed with a Developer ID" means to codesign: Apple's Developer ID
+# intermediate and a Developer ID Application leaf certificate.
+DEVELOPER_ID_REQ='anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+
+# ---------------------------------------------------------------- preflight
+# A release that cannot be signed and notarized is refused here, before the
+# build, rather than failing an hour later with a half-signed image in dist/.
+if [[ $DEV -eq 0 ]]; then
+  echo "==> Checking the release signing setup"
+  HINT="For a DMG to use on this Mac only, run: ./scripts/make-dmg.sh --dev"
+  [[ -n "${SIGN_ID:-}" ]] ||
+    die "SIGN_ID is not set; a release needs a \"Developer ID Application\" identity. $HINT"
+  [[ -n "${NOTARY_PROFILE:-}" ]] ||
+    die "NOTARY_PROFILE is not set; a release needs a notarytool keychain profile. $HINT"
+
+  IDENTITIES=$(security find-identity -v -p codesigning |
+               grep -E '^ *[0-9]+\) [0-9A-F]{40} "' || true)
+  MATCHES=$(grep -iF -- "$SIGN_ID" <<<"$IDENTITIES" || true)
+  [[ -n "$MATCHES" ]] ||
+    die "SIGN_ID matches no valid code-signing identity in the keychain. $HINT"
+  [[ $(grep -c . <<<"$MATCHES") -eq 1 ]] ||
+    die "SIGN_ID matches more than one identity; use the certificate's SHA-1 hash."
+  KIND=$(sed -E 's/^[^"]*"([^:"]*).*/\1/' <<<"$MATCHES")
+  [[ "$KIND" == "Developer ID Application" ]] ||
+    die "SIGN_ID selects a certificate of type \"$KIND\"; a release needs \"Developer ID Application\". $HINT"
+
+  # Asks Apple for the profile's submission history: proves that the profile
+  # exists and that its credentials still work.
+  NOTARY_ERR=$(xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" 2>&1 >/dev/null) ||
+    die "the notarytool profile in NOTARY_PROFILE does not work: $NOTARY_ERR"
+fi
 
 # ---------------------------------------------------------------- build
 if [[ $SKIP_BUILD -eq 0 ]]; then
@@ -56,15 +104,22 @@ fi
 echo "==> App: $APP"
 
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
-DMG="$DIST/$APP_NAME-$VERSION.dmg"
+if [[ $DEV -eq 0 ]]; then
+  DMG="$DIST/$APP_NAME-$VERSION.dmg"
+else
+  DMG="$DIST/$APP_NAME-$VERSION-dev.dmg"
+fi
 mkdir -p "$DIST"
+# The image is assembled outside dist/ and moved in as the very last step, so a
+# run that fails from here on leaves no DMG under this name, old or new.
+rm -f "$DMG"
 
 # ---------------------------------------------------------------- sign
-if [[ -n "${SIGN_ID:-}" ]]; then
+if [[ $DEV -eq 0 ]]; then
   echo "==> Codesigning with: $SIGN_ID"
   codesign --force --deep --options runtime --timestamp \
     --sign "$SIGN_ID" "$APP"
-  codesign --verify --strict --verbose=2 "$APP"
+  codesign --verify --strict --deep --verbose=2 -R="$DEVELOPER_ID_REQ" "$APP"
 fi
 
 # ---------------------------------------------------------------- stage
@@ -72,12 +127,13 @@ fi
 # cleanup detaches only the device this run attached.
 STAGE=$(mktemp -d "${TMPDIR:-/tmp}/wibar-dmg.XXXXXX")
 TMP_DMG=""
+OUT_DMG=""
 MOUNT_DIR=""
 DEVICE=""
 cleanup() {
   [[ -n "$DEVICE" ]] && hdiutil detach "$DEVICE" -force >/dev/null 2>&1
   [[ -n "$MOUNT_DIR" ]] && rmdir "$MOUNT_DIR" 2>/dev/null
-  rm -rf "$STAGE" ${TMP_DMG:+"$TMP_DMG"} 2>/dev/null
+  rm -rf "$STAGE" ${TMP_DMG:+"$TMP_DMG"} ${OUT_DMG:+"$OUT_DMG"} 2>/dev/null
   return 0
 }
 trap cleanup EXIT
@@ -101,7 +157,7 @@ fi
 
 # ---------------------------------------------------------------- image
 TMP_DMG="$STAGE.rw.dmg"
-rm -f "$TMP_DMG" "$DMG"
+rm -f "$TMP_DMG"
 
 echo "==> Creating read/write image"
 SIZE_KB=$(( $(du -sk "$STAGE" | cut -f1) + 20000 ))
@@ -153,29 +209,42 @@ rmdir "$MOUNT_DIR" 2>/dev/null || true
 MOUNT_DIR=""
 
 echo "==> Compressing"
-hdiutil convert "$TMP_DMG" -format UDZO -imagekey zlib-level=9 -o "$DMG" >/dev/null
+OUT_DMG="$STAGE.out.dmg"
+hdiutil convert "$TMP_DMG" -format UDZO -imagekey zlib-level=9 -o "$OUT_DMG" >/dev/null
 rm -f "$TMP_DMG"
 TMP_DMG=""
 
 # ---------------------------------------------------------------- notarize
-if [[ -n "${SIGN_ID:-}" ]]; then
-  codesign --force --sign "$SIGN_ID" --timestamp "$DMG"
-fi
-if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+if [[ $DEV -eq 0 ]]; then
+  echo "==> Signing the disk image"
+  codesign --force --sign "$SIGN_ID" --timestamp "$OUT_DMG"
+
   echo "==> Notarizing (this can take a few minutes)"
-  xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
-  xcrun stapler staple "$DMG"
+  # notarytool exits 0 for a rejected submission too; only the status counts.
+  NOTARY_LOG=$(xcrun notarytool submit "$OUT_DMG" \
+                 --keychain-profile "$NOTARY_PROFILE" --wait 2>&1 | tee /dev/stderr)
+  grep -q 'status: Accepted' <<<"$NOTARY_LOG" ||
+    die "Apple did not accept the image; see: xcrun notarytool log <id> --keychain-profile <profile>"
+  xcrun stapler staple "$OUT_DMG"
+
+  echo "==> Verifying the signature and the notarization ticket"
+  codesign --verify --strict -R="$DEVELOPER_ID_REQ" "$OUT_DMG"
+  xcrun stapler validate "$OUT_DMG"
 fi
+
+mv -f "$OUT_DMG" "$DMG"
+OUT_DMG=""
 
 echo
 echo "Done: $DMG"
 ls -lh "$DMG" | awk '{print "     size:", $5}'
-if [[ -z "${SIGN_ID:-}" ]]; then
+if [[ $DEV -eq 1 ]]; then
   cat <<'NOTE'
 
-Note: built without a Developer ID, so the app is ad-hoc signed and Gatekeeper
-will block it on other Macs. Users must right-click WiBar.app > Open (once), or
-run:  xattr -dr com.apple.quarantine /Applications/WiBar.app
-To ship publicly, re-run with SIGN_ID and NOTARY_PROFILE set.
+Note: a --dev image, not a release. It is not signed with a Developer ID and
+not notarized, so Gatekeeper blocks it on other Macs: there, right-click
+WiBar.app > Open (once), or run
+  xattr -dr com.apple.quarantine /Applications/WiBar.app
+To ship publicly, run without --dev, with SIGN_ID and NOTARY_PROFILE set.
 NOTE
 fi
