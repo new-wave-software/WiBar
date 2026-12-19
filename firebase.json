@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "wibar",
+    "public": "site",
+    "ignore": ["firebase.json", "**/.*", "tools/**"]
+  }
+}
