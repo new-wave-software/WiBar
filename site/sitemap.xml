@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Submit in Google Search Console and Bing Webmaster Tools: a robots.txt under
+     /WiBar/ is not read by crawlers (only the host root's is), so it can't point here. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://new-wave-software.github.io/WiBar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://new-wave-software.github.io/WiBar/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://new-wave-software.github.io/WiBar/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://new-wave-software.github.io/WiBar/"/>
+  </url>
+  <url>
+    <loc>https://new-wave-software.github.io/WiBar/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://new-wave-software.github.io/WiBar/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://new-wave-software.github.io/WiBar/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://new-wave-software.github.io/WiBar/"/>
+  </url>
+</urlset>

@@ -3,24 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WiBar — macOS 用のタスクバー</title>
-  <meta name="description" content="macOS のウインドウ管理から、ストレスをなくす。タスクバー、ウインドウスイッチャー、タイル表示。無料でオープンソース。">
-  <meta property="og:title" content="WiBar — macOS 用のタスクバー">
-  <meta property="og:description" content="macOS のウインドウ管理から、ストレスをなくす。タスクバー、ウインドウスイッチャー、タイル表示。無料でオープンソース。">
-  <meta property="og:image" content="../assets/screens/hero.png">
-  <meta name="twitter:card" content="summary_large_image">
+  <title>WiBar — Mac 用の無料タスクバー｜ウインドウスイッチャーとタイル表示</title>
+  <meta name="description" content="Windows のようなタスクバーを macOS に。ディスプレイごとのバーにウインドウを一つずつ表示し、⌘Tab でウインドウ単位に切り替え、タイル表示もできます。無料でオープンソース。">
+  <link rel="canonical" href="https://new-wave-software.github.io/WiBar/ja/">
   <link rel="alternate" hreflang="en" href="https://new-wave-software.github.io/WiBar/">
   <link rel="alternate" hreflang="ja" href="https://new-wave-software.github.io/WiBar/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://new-wave-software.github.io/WiBar/">
+  <meta name="theme-color" content="#f3f5f8">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WiBar">
+  <meta property="og:url" content="https://new-wave-software.github.io/WiBar/ja/">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="WiBar — Mac 用の無料タスクバー｜ウインドウスイッチャーとタイル表示">
+  <meta property="og:description" content="Windows のようなタスクバーを macOS に。ディスプレイごとのバーにウインドウを一つずつ表示し、⌘Tab でウインドウ単位に切り替え、タイル表示もできます。無料でオープンソース。">
+  <meta property="og:image" content="https://new-wave-software.github.io/WiBar/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Mac のデスクトップ下端に表示された WiBar のタスクバー。ウインドウごとにボタンが並ぶ。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WiBar — Mac 用の無料タスクバー｜ウインドウスイッチャーとタイル表示">
+  <meta name="twitter:description" content="Windows のようなタスクバーを macOS に。ディスプレイごとのバーにウインドウを一つずつ表示し、⌘Tab でウインドウ単位に切り替え、タイル表示もできます。無料でオープンソース。">
+  <meta name="twitter:image" content="https://new-wave-software.github.io/WiBar/assets/og.jpg">
   <link rel="icon" type="image/png" href="../assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" href="../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../mockups.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://new-wave-software.github.io/WiBar/#app",
+      "name": "WiBar",
+      "description": "Windows のようなタスクバーを macOS に。ディスプレイごとのバーにウインドウを一つずつ表示し、⌘Tab でウインドウ単位に切り替え、タイル表示もできます。無料でオープンソース。",
+      "url": "https://new-wave-software.github.io/WiBar/ja/",
+      "inLanguage": "ja",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS 26.2 or later",
+      "downloadUrl": "https://github.com/new-wave-software/WiBar/releases/latest",
+      "installUrl": "https://github.com/new-wave-software/WiBar/releases/latest",
+      "softwareHelp": "https://new-wave-software.github.io/WiBar/ja/",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "isAccessibleForFree": true,
+      "image": "https://new-wave-software.github.io/WiBar/assets/icon-512.png",
+      "screenshot": "https://new-wave-software.github.io/WiBar/assets/og.jpg",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "sameAs": [
+        "https://github.com/new-wave-software/WiBar"
+      ],
+      "author": {
+        "@type": "Organization",
+        "name": "New Wave Software",
+        "url": "https://github.com/new-wave-software"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://new-wave-software.github.io/WiBar/#site",
+      "name": "WiBar",
+      "url": "https://new-wave-software.github.io/WiBar/",
+      "inLanguage": [
+        "en",
+        "ja"
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./"><img src="../assets/icon-512.png" alt="" width="30" height="30">WiBar <span>ガイド</span></a>
+    <a class="brand" href="./"><img src="../assets/icon-64.png" alt="" width="30" height="30">WiBar <span>ガイド</span></a>
     <nav>
       <a href="https://github.com/new-wave-software/WiBar">GitHub</a>
       <a href="https://github.com/new-wave-software/WiBar/blob/main/CHANGELOG.md">変更履歴</a>
