@@ -207,6 +207,12 @@ pre { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--code-
 .cols { display: flex; flex-wrap: wrap; gap: 16px 36px; color: var(--muted); }
 .cols p { flex: 1 1 300px; }
 
+.app-card { display: flex; align-items: center; gap: 18px; max-width: 62ch; padding: 16px 20px;
+  border: 1px solid var(--line); border-radius: 14px; color: var(--muted); text-decoration: none; }
+.app-card:hover { border-color: var(--link); }
+.app-card strong { font-weight: 500; color: var(--fg); }
+.app-card img { flex: none; border-radius: 12px; }
+
 footer { border-top: 1px solid var(--line); padding-top: 22px; font-size: 15px; color: var(--muted); }
 footer p + p { margin-top: 10px; }
 

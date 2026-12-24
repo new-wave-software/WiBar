@@ -19,6 +19,10 @@ enum L10n {
         case resetSettingsConfirmTitle
         case resetSettingsConfirm
         case cancel
+        case links
+        case linkWebsite
+        case linkLatestVersion
+        case linksHelp
 
         // Settings — sidebar groups
         case groupTaskbar
@@ -293,6 +297,10 @@ private extension L10n.Key {
         case .resetSettingsConfirmTitle: "Reset all settings to their defaults?"
         case .resetSettingsConfirm: "Reset"
         case .cancel: "Cancel"
+        case .links: "Links"
+        case .linkWebsite: "WiBar website"
+        case .linkLatestVersion: "Get the latest version"
+        case .linksHelp: "Links open in your browser. WiBar doesn't check for updates itself; compare the latest version with the one shown in the sidebar."
 
         case .groupTaskbar: "Taskbar"
         case .groupWindows: "Windows"
@@ -515,6 +523,10 @@ private extension L10n.Key {
         case .resetSettingsConfirmTitle: "すべての設定をデフォルトに戻しますか？"
         case .resetSettingsConfirm: "リセット"
         case .cancel: "キャンセル"
+        case .links: "リンク"
+        case .linkWebsite: "WiBar のWebサイト"
+        case .linkLatestVersion: "最新バージョンを入手"
+        case .linksHelp: "リンクはブラウザで開きます。WiBar がアップデートを自動で確認することはありません。最新バージョンを、サイドバーに表示されているバージョンと比べてください。"
 
         case .groupTaskbar: "タスクバー"
         case .groupWindows: "ウインドウ"

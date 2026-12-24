@@ -6,6 +6,13 @@ Notable changes to WiBar. Versions follow the app's marketing version.
 
 Nothing yet.
 
+## 1.2
+
+- Launch at login is on by default for new installs; an existing install keeps
+  its setting
+- Settings > General links to the website and the latest version. They open in
+  the browser; WiBar still makes no network connections
+
 ## 1.0
 
 The first public version.

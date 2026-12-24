@@ -1,8 +1,8 @@
 import SwiftUI
 import ServiceManagement
 
-/// General settings: launch at login, language, and the Accessibility
-/// permission WiBar runs on.
+/// General settings: launch at login, language, the Accessibility
+/// permission WiBar runs on, and links to the website and latest release.
 struct GeneralPane: View {
     let accessibilityGranted: Bool
 
@@ -36,6 +36,7 @@ struct GeneralPane: View {
                 }
             }
             PermissionsSection(accessibilityGranted: accessibilityGranted)
+            LinksSection()
             Section {
                 Button(lang[.resetSettings]) { confirmingReset = true }
             } footer: {

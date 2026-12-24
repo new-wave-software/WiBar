@@ -81,6 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func start() {
+        LaunchAtLogin.applyDefaultOnce()
         DockPreferences.applyDefaultsOnce()
         let source = SystemWindowSource(cooldowns: .shared)
         let tracker = WindowTracker(source: source)
